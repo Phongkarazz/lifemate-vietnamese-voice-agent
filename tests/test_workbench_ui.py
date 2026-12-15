@@ -129,7 +129,12 @@ class TestWorkbenchUI(unittest.TestCase):
         self.assertEqual(len(get_architecture_layers_vi()), 5)
 
         # 4. Zero promotional version copy in UI or outputs
-        app_src_l = (ROOT / "app.py").read_text(encoding="utf-8").lower()
+        ui_sources = [(ROOT / "app.py").read_text(encoding="utf-8")]
+        if (ROOT / "ui").is_dir():
+            for p in sorted((ROOT / "ui").glob("*.py")):
+                ui_sources.append(p.read_text(encoding="utf-8"))
+        combined_ui_src = "\n".join(ui_sources)
+        app_src_l = combined_ui_src.lower()
         sample_outputs = " ".join(
             [
                 on_res["assistant_reply"],
@@ -155,9 +160,88 @@ class TestWorkbenchUI(unittest.TestCase):
                 self.assertEqual(step.get("lead_vi"), "")
 
         # 6. UX/UI accessibility, reduced-motion, Plotly fixedrange, and responsive table CSS
-        app_src = (ROOT / "app.py").read_text(encoding="utf-8")
         for required_token in ("prefers-reduced-motion", "focus-visible", "fixedrange=True", "overflow-x: auto"):
-            self.assertIn(required_token, app_src)
+            self.assertIn(required_token, combined_ui_src)
+
+    def test_modular_ui_accessibility_and_zero_raw_hex_in_components(self) -> None:
+        import re
+
+        from ui.components import (
+            build_loss_convergence_chart,
+            build_public_progression_chart,
+            render_audit_table,
+        )
+        from ui.styles import DESIGN_SYSTEM_CSS
+        from ui.views import handle_composer_submit
+
+        # Entrypoint stays lean
+        app_lines = (ROOT / "app.py").read_text(encoding="utf-8").splitlines()
+        self.assertLessEqual(len(app_lines), 90)
+
+        # CSS tokens & WCAG / mobile ergonomic rules
+        for required in (
+            "--bg-subtle: #F8FAFC",
+            "cursor: pointer",
+            "scroll-padding-top",
+            "min-height: 44px",
+            "prefers-reduced-motion",
+            ":focus-visible",
+            "overflow-x: auto",
+            ".lm-col-highlight",
+        ):
+            self.assertIn(required, DESIGN_SYSTEM_CSS)
+        self.assertNotIn(".v9col", DESIGN_SYSTEM_CSS)
+
+        # Zero inline raw hex colors inside HTML style="..." attributes in ui/components.py & ui/views.py
+        for mod_path in (ROOT / "ui" / "components.py", ROOT / "ui" / "views.py"):
+            mod_text = mod_path.read_text(encoding="utf-8")
+            self.assertIsNone(
+                re.search(r'style="[^"]*#[0-9a-fA-F]{3,6}', mod_text),
+                f"Found inline raw hex style in {mod_path.name}",
+            )
+
+        # SVG checkmark instead of Unicode bullet in audit table
+        audit_html = render_audit_table(
+            [{"title": "Test", "code_ref": "Guard", "risk": "R", "handling": "H", "safe": True}]
+        )
+        self.assertIn("<svg", audit_html)
+        self.assertNotIn("●", audit_html)
+
+        # Empty composer submit sets notice and preserves active conversation
+        fake_state = {
+            "workbench_active_text": "Giữ nguyên câu hiện tại",
+            "workbench_hint": "fintech_bill_fallback",
+            "composer_input": "   ",
+            "composer_empty_notice": False,
+        }
+        handle_composer_submit(fake_state)
+        self.assertTrue(fake_state["composer_empty_notice"])
+        self.assertEqual(fake_state["workbench_active_text"], "Giữ nguyên câu hiện tại")
+        self.assertEqual(fake_state["workbench_hint"], "fintech_bill_fallback")
+
+        # Non-empty composer submit clears notice, updates active text, and resets input
+        fake_state["composer_input"] = "Đặt 1 tô phở 65.000đ"
+        handle_composer_submit(fake_state)
+        self.assertFalse(fake_state["composer_empty_notice"])
+        self.assertEqual(fake_state["workbench_active_text"], "Đặt 1 tô phở 65.000đ")
+        self.assertIsNone(fake_state["workbench_hint"])
+        self.assertEqual(fake_state["composer_input"], "")
+
+        # Non-color-only chart encoding + locked zoom
+        loss_fig = build_loss_convergence_chart()
+        self.assertEqual(loss_fig.data[0].line.dash, "dash")
+        self.assertEqual(loss_fig.data[0].marker.symbol, "circle-open")
+        self.assertEqual(loss_fig.data[1].marker.symbol, "circle")
+        self.assertTrue(loss_fig.layout.xaxis.fixedrange)
+        self.assertTrue(loss_fig.layout.yaxis.fixedrange)
+
+        prog_fig = build_public_progression_chart()
+        self.assertTrue(prog_fig.layout.xaxis.fixedrange)
+
+        # Zero deprecated use_container_width in app.py or ui/views.py
+        for p in (ROOT / "app.py", ROOT / "ui" / "views.py"):
+            src = p.read_text(encoding="utf-8")
+            self.assertNotIn("use_container_width", src)
 
     def test_zero_vibe_coding_or_legacy_version_terms_in_backend_and_benchmark(self) -> None:
         from scripts.benchmarks.benchmark_schema_guardrails import (
