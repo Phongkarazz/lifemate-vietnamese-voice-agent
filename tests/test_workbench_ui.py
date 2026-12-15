@@ -243,6 +243,28 @@ class TestWorkbenchUI(unittest.TestCase):
             src = p.read_text(encoding="utf-8")
             self.assertNotIn("use_container_width", src)
 
+    def test_docs_links_resolve_and_have_zero_vibe_terms(self) -> None:
+        import re
+
+        doc_files = [
+            ROOT / "README.md",
+            ROOT / "docs" / "ARCHITECTURE_CASE_STUDY.md",
+            ROOT / "docs" / "DOCKER_HANDOFF.md",
+            ROOT / "docs" / "PRODUCT_SPEC.md",
+            ROOT / "training" / "README.md",
+        ]
+        link_re = re.compile(r"\[[^\]]+\]\(([^)#]+)\)")
+        for doc in doc_files:
+            text = doc.read_text(encoding="utf-8")
+            for banned in ("benchmark_v9_suite", "V8_RESEARCH_ROADMAP", "Control Tower", "vibe-coding", "chaos_matrix"):
+                self.assertNotIn(banned, text, f"Found '{banned}' in {doc.name}")
+            for target in link_re.findall(text):
+                target = target.strip()
+                if target.startswith(("http://", "https://", "mailto:")):
+                    continue
+                resolved = (doc.parent / target).resolve()
+                self.assertTrue(resolved.exists(), f"Broken link '{target}' in {doc.name}")
+
     def test_zero_vibe_coding_or_legacy_version_terms_in_backend_and_benchmark(self) -> None:
         from scripts.benchmarks.benchmark_schema_guardrails import (
             format_markdown_table,

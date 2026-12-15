@@ -10,7 +10,7 @@
 
 End-to-end offline Vietnamese **Voice-to-Action AI Agent** built for the **Zalo AI Challenge 2026 (LifeMate Track)** and refactored post-competition into a **Schema-First Architecture** for zero-shot app scaling, 24-turn context compaction, and deterministic transaction safety.
 
-> **Try Live Workbench:** [https://lifemate-vietnamese-voice-agent.streamlit.app/](https://lifemate-vietnamese-voice-agent.streamlit.app/) &nbsp;·&nbsp; **Architecture Deep-Dive:** [`docs/ARCHITECTURE_CASE_STUDY.md`](docs/ARCHITECTURE_CASE_STUDY.md)
+> **Try Live Workbench:** [https://lifemate-vietnamese-voice-agent.streamlit.app/](https://lifemate-vietnamese-voice-agent.streamlit.app/) &nbsp;·&nbsp; **Architecture Deep-Dive:** [`docs/ARCHITECTURE_CASE_STUDY.md`](docs/ARCHITECTURE_CASE_STUDY.md) &nbsp;·&nbsp; **Product Spec:** [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md)
 
 ---
 
@@ -26,7 +26,7 @@ Built as a focused split-pane **LifeMate Workbench** (chat + action receipt on t
 |---|---|
 | ![Safety Audit Console](assets/screenshots/03_safety.png) | ![Engineering Telemetry & Benchmark](assets/screenshots/04_architecture.png) |
 
-> **Data & IP Compliance Note:** Per the Zalo AI Challenge 2026 regulations, all competition datasets (`train/`, `public_test/`, `private_test/`, audio `.wav` files, and competition submissions) are strictly excluded from this repository. Clean synthetic scenarios power [`examples/offline_agent_demo.py`](examples/offline_agent_demo.py), [`scripts/benchmarks/benchmark_v9_suite.py`](scripts/benchmarks/benchmark_v9_suite.py), and [`tests/`](tests/).
+> **Data & IP Compliance Note:** Per the Zalo AI Challenge 2026 regulations, all competition datasets (`train/`, `public_test/`, `private_test/`, audio `.wav` files, and competition submissions) are strictly excluded from this repository. Clean synthetic scenarios power [`examples/offline_agent_demo.py`](examples/offline_agent_demo.py), [`scripts/benchmarks/benchmark_schema_guardrails.py`](scripts/benchmarks/benchmark_schema_guardrails.py), and [`tests/`](tests/).
 
 ---
 
@@ -45,7 +45,7 @@ Built as a focused split-pane **LifeMate Workbench** (chat + action receipt on t
 
 ## Reproducible CPU Benchmark (100% Synthetic Suite)
 
-Run `python3 scripts/benchmarks/benchmark_v9_suite.py` locally (zero GPU or external API required):
+Run `python3 scripts/benchmarks/benchmark_schema_guardrails.py` locally (zero GPU or external API required):
 
 | Metric | Raw LLM | Competition Rules (V7) | Schema-First |
 |---|---:|---:|---:|
@@ -74,7 +74,7 @@ flowchart LR
 
 ### Core Engineering Highlights
 
-1. **Zero-Truncation Long-Context Fine-Tuning on 24GB NVIDIA L4** ([`notebooks/Train_Qwen3_4B_ZAIC2026_V7_L4_Max.ipynb`](notebooks/Train_Qwen3_4B_ZAIC2026_V7_L4_Max.ipynb), [`train_sft.py`](train_sft.py)):
+1. **Zero-Truncation Long-Context Fine-Tuning on 24GB NVIDIA L4** ([`training/notebooks/Train_Qwen3_4B_ZAIC2026_V7_L4_Max.ipynb`](training/notebooks/Train_Qwen3_4B_ZAIC2026_V7_L4_Max.ipynb), [`training/train_sft.py`](training/train_sft.py)):
    - Full multi-turn tool trajectories span up to **8.5k–8.8k tokens** (`MAX_SEQ_LEN = 9216`), overflowing naive 4k/8k caps and truncating final `<tool_call>` turns.
    - Implemented **`ChunkedLossTrainer`** computing `lm_head` + cross-entropy in 256-token active assistant chunks, slashing CE logits memory from **5.30 GiB → 0.15 GiB** (`14.02 / 22.03 GiB` peak L4 VRAM) with native `bf16` + `LoRA r=128, alpha=256`, converging to `val_loss = 0.019530` at `checkpoint-250`.
 
@@ -95,23 +95,24 @@ flowchart LR
 ## Repository Structure
 
 ```text
-├── app.py                      # Split-pane LifeMate Workbench UI (Chat + Live Inspector + Audit)
-├── demo/                       # Unified workbench backend, 7-case Vietnamese audit suite & benchmarks
-├── assets/screenshots/         # Verified Workbench captures for portfolio & LinkedIn
-├── .streamlit/config.toml      # Clean daylight Zalo theme (#FFFFFF / #F7F8FA / #0068FF)
-├── src/                        # Core runtime: guardrails, ASR hotwords, compactor, router, agent
-├── notebooks/                  # L4 Max Chunked-CE training (V6/V7) & resumable Colab inference
-├── examples/                   # Standalone zero-dependency offline guardrail showcase demo
-├── tests/                      # 54 unit & regression tests (schema/compaction/datetime + MVP)
+├── app.py                      # Thin Streamlit entrypoint (< 90 lines)
+├── ui/                         # Modular Swiss-daylight design system, components & views
+├── demo/                       # Unified workbench backend & 7-case Vietnamese safety audit
+├── src/                        # Core offline runtime: guardrails, ASR hotwords, compactor, router, agent
+├── training/                   # SFT (ChunkedLossTrainer), GRPO-RLVR, Whisper merge, scorer & L4 notebooks
+│   └── notebooks/              # L4 Max 9,216-token training & Colab inference notebooks
+├── inference/                  # Deterministic single, batched, and best-of-N rollout runners
 ├── scripts/
 │   ├── data/                   # SFT dataset builders & simulator trajectory validators
-│   ├── benchmarks/             # Reproducible CPU suite (benchmark_v9_suite.py), ASR & training benchmarks
+│   ├── benchmarks/             # Reproducible CPU suite (benchmark_schema_guardrails.py), ASR & training benchmarks
 │   └── prepare_saved_models.py # LoRA merge & offline model packaging utilities
-├── configs/                    # Training & GRPO/RLVR hyperparameter configurations
-├── docs/                       # Architecture case study & post-competition engineering roadmap
-├── Dockerfile & predict.py     # Offline Docker submission skeleton (predict.sh & start_jupyter.sh)
-├── train_sft.py                # Standalone SFT training CLI with ChunkedLossTrainer
-└── train_grpo_rlvr.py          # Verifiable-reward GRPO reinforcement fine-tuning pipeline
+├── configs/                    # SFT & GRPO/RLVR hyperparameter configurations
+├── examples/                   # Standalone zero-dependency offline CLI demo
+├── tests/                      # Unit, conformance & UI regression suites
+├── docs/                       # Architecture case study, product spec & offline Docker handoff guide
+├── assets/screenshots/         # Verified Workbench captures
+├── .streamlit/config.toml      # Unified daylight theme (#FFFFFF / #F8FAFC / #0068FF)
+└── Dockerfile & predict.py     # Offline Docker submission skeleton (predict.sh & start_jupyter.sh)
 ```
 
 ---
@@ -121,11 +122,11 @@ flowchart LR
 Core guardrail, compaction, routing, benchmark, showcase, and Docker contract checks run with Python standard library alone (`scikit-learn` / `torch` / `vllm` are optional for GPU training or full model inference):
 
 ```bash
-# 1. Run full unit & regression suite (54 tests)
+# 1. Run full unit & regression suite
 python3 -m unittest discover -s tests -v
 
 # 2. Run the reproducible CPU benchmark
-python3 scripts/benchmarks/benchmark_v9_suite.py
+python3 scripts/benchmarks/benchmark_schema_guardrails.py
 
 # 3. Launch the LifeMate Workbench UI locally
 pip install -r requirements-streamlit.txt
@@ -137,7 +138,7 @@ python3 examples/offline_agent_demo.py
 
 > **1-Click Streamlit Cloud Deploy:** Select branch **`deploy-streamlit`** and entrypoint **`app.py`** on [share.streamlit.io](https://share.streamlit.io) — that branch swaps in lightweight dependencies (`requirements-streamlit.txt`) while keeping `main` 100% aligned with the offline GPU Docker spec.
 
-For full GPU training (`pip install -r requirements.txt`) and offline Docker packaging instructions, see [`HANDOFF_DOCKER.md`](HANDOFF_DOCKER.md) and [`training_code/README.md`](training_code/README.md).
+For full GPU training (`pip install -r requirements.txt`) and offline Docker packaging instructions, see [`docs/DOCKER_HANDOFF.md`](docs/DOCKER_HANDOFF.md) and [`training/README.md`](training/README.md).
 
 ---
 
