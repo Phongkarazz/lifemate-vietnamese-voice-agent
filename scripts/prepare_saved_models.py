@@ -114,7 +114,7 @@ def main() -> None:
         subprocess.run(
             [
                 sys.executable,
-                str(ROOT / "merge_whisper_lora.py"),
+                str(ROOT / "training" / "merge_whisper_lora.py"),
                 "--lora-path",
                 args.asr_lora,
                 "--output-dir",

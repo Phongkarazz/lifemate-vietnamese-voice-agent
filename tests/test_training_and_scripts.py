@@ -119,7 +119,7 @@ class TestTrainingAndScripts(unittest.TestCase):
     def test_sft_multitoken_span_weighting(self) -> None:
         import importlib.util
 
-        spec = importlib.util.spec_from_file_location("local_train_sft", ROOT / "train_sft.py")
+        spec = importlib.util.spec_from_file_location("local_train_sft", ROOT / "training" / "train_sft.py")
         assert spec and spec.loader
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
@@ -152,7 +152,7 @@ class TestTrainingAndScripts(unittest.TestCase):
         fake_zaic_val = types.ModuleType("zaic_tools.validate")
         fake_zaic_val.catalog_tools = lambda x: {}
         with patch.dict(sys.modules, {"zaic_tools": fake_zaic, "zaic_tools.validate": fake_zaic_val}):
-            spec = importlib.util.spec_from_file_location("local_train_grpo_rlvr", ROOT / "train_grpo_rlvr.py")
+            spec = importlib.util.spec_from_file_location("local_train_grpo_rlvr", ROOT / "training" / "train_grpo_rlvr.py")
             assert spec and spec.loader
             train_grpo_rlvr = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(train_grpo_rlvr)

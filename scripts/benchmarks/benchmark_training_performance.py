@@ -40,7 +40,7 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from train_sft import AssistantOnlyDataCollator, render_chatml_preserving_think
+from training.train_sft import AssistantOnlyDataCollator, render_chatml_preserving_think
 
 
 def load_jsonl(path: Path) -> List[Dict[str, Any]]:

@@ -208,7 +208,18 @@ class TestDockerSubmission(unittest.TestCase):
 
         self.assertTrue((ROOT / "saved_models" / "llm" / ".gitkeep").is_file())
         self.assertTrue((ROOT / "saved_models" / "asr" / ".gitkeep").is_file())
-        self.assertTrue((ROOT / "HANDOFF_DOCKER.md").is_file())
+        self.assertTrue((ROOT / "docs" / "DOCKER_HANDOFF.md").is_file())
+        self.assertTrue((ROOT / "docs" / "PRODUCT_SPEC.md").is_file())
+        self.assertTrue((ROOT / "training" / "train_sft.py").is_file())
+        self.assertTrue((ROOT / "training" / "evaluate.py").is_file())
+        self.assertTrue((ROOT / "inference" / "run_infer.py").is_file())
+        self.assertTrue((ROOT / "training" / "notebooks" / "Train_Qwen3_4B_ZAIC2026_V7_L4_Max.ipynb").is_file())
+
+        # Verify relocated inference & evaluation modules import cleanly
+        import inference.run_infer  # noqa: F401
+        import inference.run_infer_batched  # noqa: F401
+        import inference.run_infer_best_of_n  # noqa: F401
+        import training.evaluate  # noqa: F401
 
         gitignore_text = (ROOT / ".gitignore").read_text(encoding="utf-8")
         for pattern in ("saved_models/llm/*", "!saved_models/llm/.gitkeep", "saved_models/asr/*", "!saved_models/asr/.gitkeep", "*.safetensors", "*.tar.gz"):

@@ -32,7 +32,7 @@ COPY . /code
 
 # Organize training_code/ per ZAC 2026 Docker Guide without duplicating local repo files
 RUN mkdir -p /code/training_code && \
-    cp /code/train_sft.py /code/train_grpo_rlvr.py /code/merge_whisper_lora.py /code/evaluate.py /code/training_code/ && \
+    cp /code/training/*.py /code/training/README.md /code/training_code/ && \
     cp -r /code/configs /code/scripts /code/src /code/training_code/ && \
     sed -i 's/\r$//' /code/predict.sh /code/start_jupyter.sh /code/entrypoint.sh && \
     chmod +x /code/predict.sh /code/start_jupyter.sh /code/entrypoint.sh
