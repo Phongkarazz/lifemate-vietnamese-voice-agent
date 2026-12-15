@@ -1,4 +1,4 @@
-"""Schema-driven argument normalizer and pre-execution state guardrail (V9 Schema-First).
+"""Schema-driven argument normalizer and pre-execution state guardrail (Schema-First).
 Normalizes argument types/formats/codes against the catalog schema and enforces
 generic x-ref matching, primary/foreign key separation, x-one-of, capacity/temporal
 bounds, and collection isolation before hitting `ToolEnv`.
@@ -470,7 +470,7 @@ class PureSchemaStateTracker:
                 self.cart_has_items[app_name] = True
 
     def check_pre_execution(self, tool_name: str, tool_args: dict[str, Any]) -> str | None:
-        """Generic pre-execution check (V9 Schema-First): intercepts preventable soft-failures
+        """Generic pre-execution check (Schema-First): intercepts preventable soft-failures
         using catalog x-ref schemas, x-one-of constraints, temporal/capacity bounds, and session state.
         """
         spec = self.catalog_tools_map.get(tool_name) or {}

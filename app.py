@@ -34,7 +34,7 @@ from demo.scenarios import (  # noqa: E402
     V6_BEST_VAL_LOSS,
     V7_LOSS_CURVE,
     get_architecture_layers_vi,
-    get_v9_evolution_rows,
+    get_benchmark_comparison_rows,
     run_audit_suite_vi,
     run_workbench_turn,
 )
@@ -44,7 +44,7 @@ CASE_STUDY_URL = f"{GITHUB_REPO_URL}/blob/main/docs/ARCHITECTURE_CASE_STUDY.md"
 
 PRESET_CHIPS: list[tuple[str, str]] = [
     ("fintech_bill_fallback", "Trả tiền điện"),
-    ("v8_food_menu_dependency", "Đặt phở"),
+    ("food_menu_dependency", "Đặt phở"),
     ("spoken_id_read_before_write", "Mua siêu thị"),
     ("conditional_weather_guard", "Nhắc thời tiết"),
 ]
@@ -65,7 +65,7 @@ st.markdown(
 
 :root {
     --bg-canvas: #FFFFFF;
-    --bg-subtle: #F8F9FB;
+    --bg-subtle: #F8FAFC;
     --bg-hover: #F1F5F9;
     --border: #E6E8EC;
     --border-strong: #CBD5E1;
@@ -193,6 +193,21 @@ header[data-testid="stHeader"] {
     font-weight: 600 !important;
 }
 
+/* Accessibility focus ring & subtle motion */
+.lm-top-links a:focus-visible,
+[data-baseweb="tab"]:focus-visible,
+div[data-testid="stButton"] button:focus-visible,
+div[data-testid="stFormSubmitButton"] button:focus-visible,
+div[data-testid="stForm"] input:focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 2px !important;
+}
+
+@keyframes lmFadeIn {
+    from { opacity: 0.72; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
 /* Buttons & Composer Form Polish */
 div[data-testid="stButton"] button {
     border-radius: 999px;
@@ -211,10 +226,41 @@ div[data-testid="stButton"] button:hover {
     background-color: var(--bg-subtle);
     color: var(--ink);
 }
+div[data-testid="stButton"] button[kind="primary"],
+div[data-testid="stButton"] button[data-testid="baseButton-primary"],
+div[data-testid="stButton"] button[data-testid="stBaseButton-primary"] {
+    background-color: var(--accent-soft) !important;
+    border-color: #93C5FD !important;
+    color: var(--accent) !important;
+    font-weight: 600 !important;
+}
+div[data-testid="stButton"] button[kind="primary"]:hover,
+div[data-testid="stButton"] button[data-testid="baseButton-primary"]:hover,
+div[data-testid="stButton"] button[data-testid="stBaseButton-primary"]:hover {
+    background-color: #DBEAFE !important;
+    border-color: var(--accent) !important;
+    color: var(--accent) !important;
+}
+.st-key-rerun_audit button {
+    border-radius: 8px !important;
+}
 div[data-testid="stForm"] {
     border: none !important;
     padding: 0 !important;
     margin-top: 10px;
+}
+div[data-testid="stForm"] [data-baseweb="input"],
+div[data-testid="stForm"] [data-baseweb="base-input"] {
+    background-color: var(--bg-canvas) !important;
+    border: 1px solid var(--border-strong) !important;
+    border-radius: 8px !important;
+    min-height: 40px !important;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+div[data-testid="stForm"] [data-baseweb="input"]:focus-within,
+div[data-testid="stForm"] [data-baseweb="base-input"]:focus-within {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px rgba(0, 104, 255, 0.14) !important;
 }
 div[data-testid="stFormSubmitButton"] button {
     border-radius: 8px !important;
@@ -237,6 +283,7 @@ div[data-testid="stFormSubmitButton"] button:hover {
     background: var(--bg-canvas);
     padding: 18px 18px 16px 18px;
     margin-top: 8px;
+    animation: lmFadeIn 0.18s ease-out;
 }
 .lm-msg-user-wrap {
     display: flex;
@@ -325,6 +372,13 @@ div[data-testid="stFormSubmitButton"] button:hover {
     background: var(--bg-subtle);
     padding: 11px 14px;
     margin-bottom: 10px;
+    animation: lmFadeIn 0.18s ease-out;
+}
+.lm-guard-hint {
+    font-size: 0.75rem;
+    color: var(--ink-3);
+    margin: -4px 0 10px 0;
+    line-height: 1.4;
 }
 .lm-insp-subhead {
     font-size: 0.74rem;
@@ -424,17 +478,27 @@ div[data-testid="stFormSubmitButton"] button:hover {
     margin-top: 4px;
     line-height: 1.4;
 }
+.lm-rail-lead-warn {
+    color: #B45309;
+    font-weight: 600;
+}
+.lm-rail-lead-err {
+    color: #DC2626;
+    font-weight: 600;
+}
 
 /* Custom Hairline Tables (Audit Console & Engineering Benchmarks) */
 .lm-table-wrap {
     border: 1px solid var(--border);
     border-radius: 10px;
-    overflow: hidden;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     background: var(--bg-canvas);
     margin: 10px 0 16px 0;
 }
 table.lm-table {
     width: 100%;
+    min-width: 560px;
     border-collapse: collapse;
     font-size: 0.83rem;
 }
@@ -542,6 +606,28 @@ table.lm-table th.v9col, table.lm-table td.v9col {
     .lm-ed-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
     .lm-ed-item:nth-child(2n) { border-right: none; }
 }
+@media (max-width: 640px) {
+    .block-container,
+    [data-testid="stMainBlockContainer"] {
+        padding: 0.85rem 1rem 1.8rem 1rem !important;
+    }
+    .lm-topbar {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .lm-top-links {
+        gap: 8px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .lm-chat-box,
+    .lm-insp-panel {
+        animation: none !important;
+    }
+    * {
+        transition-duration: 0.01ms !important;
+    }
+}
 </style>
 """,
     unsafe_allow_html=True,
@@ -577,18 +663,27 @@ def _plotly_editorial(fig: go.Figure, height: int = 285) -> go.Figure:
         height=height,
         margin=dict(l=30, r=14, t=44, b=30),
     )
-    fig.update_xaxes(showgrid=False, linecolor="#E6E8EC", zeroline=False)
-    fig.update_yaxes(gridcolor="#F1F5F9", linecolor="#E6E8EC", zeroline=False)
+    fig.update_xaxes(showgrid=False, linecolor="#E6E8EC", zeroline=False, fixedrange=True)
+    fig.update_yaxes(gridcolor="#F1F5F9", linecolor="#E6E8EC", zeroline=False, fixedrange=True)
     return fig
 
 
-def _cached_v9_evolution() -> list[dict[str, Any]]:
-    return get_v9_evolution_rows()
+def _cached_benchmark_rows() -> list[dict[str, Any]]:
+    return get_benchmark_comparison_rows()
 
 
 def _apply_preset_chip(sid: str) -> None:
     st.session_state["workbench_hint"] = sid
-    st.session_state["workbench_input"] = SCENARIO_CATALOG[sid]["utterance"]
+    st.session_state["workbench_active_text"] = SCENARIO_CATALOG[sid]["utterance"]
+    st.session_state["composer_input"] = ""
+
+
+def _submit_composer() -> None:
+    typed = (st.session_state.get("composer_input") or "").strip()
+    if typed:
+        st.session_state["workbench_active_text"] = typed
+        st.session_state["workbench_hint"] = None
+        st.session_state["composer_input"] = ""
 
 
 # ---------------------------------------------------------------------------
@@ -596,8 +691,10 @@ def _apply_preset_chip(sid: str) -> None:
 # ---------------------------------------------------------------------------
 if "workbench_hint" not in st.session_state:
     st.session_state["workbench_hint"] = "fintech_bill_fallback"
-if "workbench_input" not in st.session_state:
-    st.session_state["workbench_input"] = SCENARIO_CATALOG["fintech_bill_fallback"]["utterance"]
+if "workbench_active_text" not in st.session_state:
+    st.session_state["workbench_active_text"] = SCENARIO_CATALOG["fintech_bill_fallback"]["utterance"]
+if "composer_input" not in st.session_state:
+    st.session_state["composer_input"] = ""
 if "workbench_guard" not in st.session_state:
     st.session_state["workbench_guard"] = True
 if "wb_wallet" not in st.session_state:
@@ -647,12 +744,13 @@ tab_exp, tab_audit, tab_tech = st.tabs(
 with tab_exp:
     # Read synchronized session state BEFORE running backend turn so both panes match identically
     turn_res = run_workbench_turn(
-        st.session_state["workbench_input"],
+        st.session_state["workbench_active_text"],
         scenario_hint=st.session_state.get("workbench_hint"),
         guardrail_enabled=bool(st.session_state.get("workbench_guard", True)),
         wallet_balance=int(st.session_state.get("wb_wallet", 120_000)),
         tomorrow_rain=bool(st.session_state.get("wb_rain", False)),
     )
+    active_sid = turn_res.get("scenario_id")
 
     col_chat, col_insp = st.columns([1.15, 0.95], gap="large")
 
@@ -665,6 +763,7 @@ with tab_exp:
             col.button(
                 chip_label,
                 key=f"chip_{sid}",
+                type="primary" if active_sid == sid else "secondary",
                 use_container_width=True,
                 on_click=_apply_preset_chip,
                 args=(sid,),
@@ -700,12 +799,12 @@ with tab_exp:
             with c_inp:
                 st.text_input(
                     "Nhập câu lệnh tiếng Việt",
-                    key="workbench_input",
+                    key="composer_input",
                     label_visibility="collapsed",
-                    placeholder="Gõ câu lệnh tiếng Việt bất kỳ (VD: Chuyển hai triệu rưỡi lúc 8 giờ rưỡi tối mai)...",
+                    placeholder="Nhập câu lệnh bất kỳ (VD: Đặt tô phở 65k lúc 6h30 mai)...",
                 )
             with c_btn:
-                st.form_submit_button("Gửi lệnh", use_container_width=True)
+                st.form_submit_button("Gửi lệnh", use_container_width=True, on_click=_submit_composer)
 
     # -----------------------------------------------------------------------
     # Right Pane: Live Inspector (Guard Toggle + Device State + Vertical Rail)
@@ -717,7 +816,13 @@ with tab_exp:
         with h_right:
             st.toggle("Kiểm soát thực thi", key="workbench_guard")
 
-        active_sid = turn_res.get("scenario_id")
+        toggle_hint = (
+            "Thử tắt công tắc để xem mô hình thô xử lý thế nào khi không có lớp kiểm soát."
+            if turn_res["guardrail_enabled"]
+            else "Đang chạy không kiểm soát — bật lại để so sánh cách hệ thống tự bảo vệ."
+        )
+        st.markdown(f'<div class="lm-guard-hint">{html.escape(toggle_hint)}</div>', unsafe_allow_html=True)
+
         if active_sid == "fintech_bill_fallback":
             cur_w = int(st.session_state.get("wb_wallet", 120_000))
             st.markdown(
@@ -751,8 +856,15 @@ with tab_exp:
         # Minimalist Vertical Hairline Execution Rail
         rail_items: list[str] = []
         for s in turn_res["steps"]:
-            dot_cls = {"ok": "dot-ok", "warn": "dot-warn", "err": "dot-err"}.get(s["status_kind"], "dot-ok")
+            st_kind = s["status_kind"]
+            dot_cls = {"ok": "dot-ok", "warn": "dot-warn", "err": "dot-err"}.get(st_kind, "dot-ok")
             args_html = _render_args_chips(s["args"])
+            lead_txt = str(s.get("lead_vi") or "").strip()
+            if lead_txt and st_kind in ("warn", "err"):
+                lead_cls = "lm-rail-lead-err" if st_kind == "err" else "lm-rail-lead-warn"
+                note_html = f'<span class="{lead_cls}">{html.escape(lead_txt)}:</span> {html.escape(s["note_vi"])}'
+            else:
+                note_html = html.escape(s["note_vi"])
             rail_items.append(
                 f'<div class="lm-rail-item">'
                 f'<span class="lm-rail-dot {dot_cls}"></span>'
@@ -760,7 +872,7 @@ with tab_exp:
                 f'<span class="lm-rail-tool">{s["idx"]:02d}. {html.escape(s["tool"])}</span>'
                 f"</div>"
                 f"{args_html}"
-                f'<div class="lm-rail-note">{html.escape(s["note_vi"])}</div>'
+                f'<div class="lm-rail-note">{note_html}</div>'
                 f"</div>"
             )
         st.markdown(
@@ -800,7 +912,7 @@ with tab_audit:
             "<tr>"
             f'<td><strong>{html.escape(row["title"])}</strong><span class="lm-code-sub">{html.escape(row["code_ref"])}</span></td>'
             f'<td style="color:#475569;">{html.escape(row["risk"])}</td>'
-            f'<td>{html.escape(row["v9_handling"])}</td>'
+            f'<td>{html.escape(row["handling"])}</td>'
             f'<td><span class="lm-status-pill">● {badge_txt}</span></td>'
             "</tr>"
         )
@@ -876,7 +988,12 @@ with tab_tech:
             title="Tiến trình điểm Public qua các phiên bản",
             color_discrete_sequence=["#0068FF"],
         )
-        fig_s.update_traces(line=dict(width=2.6), marker=dict(size=7, color="#0068FF"), textposition="top center")
+        fig_s.update_traces(
+            line=dict(width=2.6),
+            marker=dict(size=7, color="#0068FF"),
+            textposition="top center",
+            hovertemplate="<b>%{x}</b><br>Điểm Public: %{y:.2f}<extra></extra>",
+        )
         fig_s.update_yaxes(range=[20, 56], title="Điểm Public")
         fig_s.update_xaxes(title="")
         st.plotly_chart(_plotly_editorial(fig_s, height=285), use_container_width=True, config={"displayModeBar": False})
@@ -892,6 +1009,7 @@ with tab_tech:
                 name="Train Loss",
                 line=dict(color="#94A3B8", width=2),
                 marker=dict(size=5),
+                hovertemplate="<b>Step %{x}</b><br>%{fullData.name}: %{y:.5f}<extra></extra>",
             )
         )
         fig_l.add_trace(
@@ -902,6 +1020,7 @@ with tab_tech:
                 name="Validation Loss (201 mẫu)",
                 line=dict(color="#0068FF", width=2.8),
                 marker=dict(size=6),
+                hovertemplate="<b>Step %{x}</b><br>%{fullData.name}: %{y:.5f}<extra></extra>",
             )
         )
         fig_l.add_hline(
@@ -931,9 +1050,9 @@ with tab_tech:
 
     st.markdown('<div class="lm-sec-head">Đánh giá mở rộng hậu cuộc thi (CPU)</div>', unsafe_allow_html=True)
     evo_rows_html = []
-    for er in _cached_v9_evolution():
-        v7_col = str(er.get("Bản nộp thi (V7)") or er.get("LifeMate V7") or "—")
-        sf_col = str(er.get("Kiến trúc Schema-First") or er.get("LifeMate V9") or "—")
+    for er in _cached_benchmark_rows():
+        v7_col = str(er.get("Bản nộp thi (V7)") or "—")
+        sf_col = str(er.get("Kiến trúc Schema-First") or "—")
         evo_rows_html.append(
             "<tr>"
             f'<td>{html.escape(str(er.get("Hạng mục kiểm thử (Synthetic CPU)", "")))}</td>'

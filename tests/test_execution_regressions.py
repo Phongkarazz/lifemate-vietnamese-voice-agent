@@ -1,4 +1,4 @@
-"""Regression tests for V7 inference fixes and the standalone portfolio offline demo."""
+"""Regression tests for deterministic execution guardrails and the offline CLI demo."""
 from __future__ import annotations
 
 import unittest
@@ -29,7 +29,7 @@ class _MiniEnv:
         return f"calls:{len(self.calls)}"
 
 
-class TestV7PortfolioRegressions(unittest.TestCase):
+class TestExecutionRegressions(unittest.TestCase):
     def test_conditional_weather_utterance_not_cancelled_at_step_zero(self) -> None:
         text = "Mai nếu có mưa thì đặt nhắc nhở nhé. Còn trời không mưa rồi thì cứ để nguyên."
         self.assertFalse(HybridProgramAidedEngine.is_complete_cancellation(text))
@@ -125,13 +125,13 @@ class TestV7PortfolioRegressions(unittest.TestCase):
         self.assertEqual(len(pay_calls), 1)
         self.assertEqual(pay_calls[0]["arguments"]["source"], "bank")
 
-    def test_v8_blocks_place_order_before_get_menu(self) -> None:
+    def test_blocks_place_order_before_get_menu(self) -> None:
         catalog = {
             "food_delivery.list_restaurants": {"name": "food_delivery.list_restaurants", "kind": "read", "returns": "food_delivery.restaurants[]", "parameters": {"type": "object", "properties": {}}},
             "food_delivery.get_menu": {"name": "food_delivery.get_menu", "kind": "read", "returns": "food_delivery.menu[]", "parameters": {"type": "object", "properties": {"restaurant_id": {"type": "string", "x-ref": "food_delivery.restaurants"}}}},
             "food_delivery.place_order": {"name": "food_delivery.place_order", "kind": "write", "parameters": {"type": "object", "properties": {"restaurant_id": {"type": "string", "x-ref": "food_delivery.restaurants"}, "items": {"type": "array"}}, "required": ["restaurant_id", "items"]}},
         }
-        sample = {"id": "v8_food", "context": {"installed_apps": {"food_delivery": {"tools": list(catalog.keys())}}}}
+        sample = {"id": "food_menu_gate", "context": {"installed_apps": {"food_delivery": {"tools": list(catalog.keys())}}}}
         tracker = PureSchemaStateTracker(sample, "Đặt phở", catalog)
         tracker.record_observation("food_delivery.list_restaurants", {}, {"ok": True, "restaurants": [{"id": "rest_01", "name": "Phở Thìn"}]})
 
@@ -142,12 +142,12 @@ class TestV7PortfolioRegressions(unittest.TestCase):
         tracker.record_observation("food_delivery.get_menu", {"restaurant_id": "rest_01"}, {"ok": True, "menu": [{"id": "dish_01", "name": "Phở tái"}]})
         self.assertIsNone(tracker.check_pre_execution("food_delivery.place_order", {"restaurant_id": "rest_01", "items": [{"item_id": "dish_01", "quantity": 1}]}))
 
-    def test_v8_blocks_request_return_on_ineligible_status(self) -> None:
+    def test_blocks_request_return_on_ineligible_status(self) -> None:
         catalog = {
             "ecommerce.order_status": {"name": "ecommerce.order_status", "kind": "read", "returns": "ecommerce.orders[]", "parameters": {"type": "object", "properties": {}}},
             "ecommerce.request_return": {"name": "ecommerce.request_return", "kind": "write", "parameters": {"type": "object", "properties": {"order_id": {"type": "string", "x-ref": "ecommerce.orders"}}, "required": ["order_id"]}},
         }
-        sample = {"id": "v8_ret", "context": {"installed_apps": {"ecommerce": {"tools": list(catalog.keys())}}}}
+        sample = {"id": "return_status_gate", "context": {"installed_apps": {"ecommerce": {"tools": list(catalog.keys())}}}}
         tracker = PureSchemaStateTracker(sample, "Trả đơn hàng", catalog)
         tracker.record_observation("ecommerce.order_status", {}, {"ok": True, "orders": [{"id": "ord_bad", "status": "cancelled"}, {"id": "ord_ok", "status": "delivered"}]})
 

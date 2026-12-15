@@ -25,3 +25,4 @@ private_test/
 data/
 *.wav
 .env
+.superpowers/

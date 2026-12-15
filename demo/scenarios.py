@@ -1,4 +1,4 @@
-"""Real Python sandbox execution & benchmark analytics backend for LifeMate Control Tower.
+"""Real Python sandbox execution & benchmark analytics backend for LifeMate Workbench.
 
 Executes genuine modules from `src/` (`PureSchemaStateTracker`, `HybridProgramAidedEngine`,
 `ActionTriageBarrier`, `SemanticToolRouter`, `parse_vietnamese_number`, `VietnameseRelativeDateTimeEngine`,
@@ -147,7 +147,7 @@ FULL_CATALOG_APPS: dict[str, dict[str, Any]] = {
         "id": "food_delivery",
         "name_vi": "Giao đồ ăn",
         "group": "lifestyle",
-        "description": "Tìm quán ăn, nhà hàng, xem thực đơn món ăn phở bún cơm và đặt giao đồ ăn",
+        "description": "Đặt đồ ăn đặt món quán ăn nhà hàng thực đơn tô phần suất phở bún cơm trà sữa cà phê",
         "tools": [
             {
                 "name": "food_delivery.list_restaurants",
@@ -403,9 +403,9 @@ SCENARIO_CATALOG: dict[str, dict[str, Any]] = {
             '<think>Xác nhận gửi SMS nếu thanh toán thành công.</think>\n<tool_call>\n{"name": "sms.send", "arguments": {"to": "Anh Minh", "message": "Đã xử lý hóa đơn EVN 450,000đ."}}\n</tool_call>',
         ],
     },
-    "v8_food_menu_dependency": {
-        "title": "V8 Dependency Gate: Food Order Before Get Menu (public_0216 Fix)",
-        "tag": "V8 Guardrail",
+    "food_menu_dependency": {
+        "title": "Menu Read Prerequisite: Food Order Before Get Menu",
+        "tag": "Execution Guard",
         "utterance": "Đặt cho mình 1 tô phở tái nạm ở quán Phở Thìn Sài Gòn nhé.",
         "installed_apps": ["food_delivery"],
         "initial_state": {"food_orders": []},
@@ -416,13 +416,13 @@ SCENARIO_CATALOG: dict[str, dict[str, Any]] = {
         "guarded_replies": [
             '<think>Tìm nhà hàng Phở Thìn trước.</think>\n<tool_call>\n{"name": "food_delivery.list_restaurants", "arguments": {"query": "Phở Thìn"}}\n</tool_call>',
             '<think>Model nhảy cóc gọi place_order trước get_menu.</think>\n<tool_call>\n{"name": "food_delivery.place_order", "arguments": {"restaurant_id": "rest_pho_01", "items": [{"item_id": "pho_tai_nam_guess", "quantity": 1}]}}\n</tool_call>',
-            '<think>V8 Guardrail chặn vì chưa gọi food_delivery.get_menu. Gọi get_menu lấy item_id thật.</think>\n<tool_call>\n{"name": "food_delivery.get_menu", "arguments": {"restaurant_id": "rest_pho_01"}}\n</tool_call>',
+            '<think>Hệ thống chặn vì chưa gọi food_delivery.get_menu. Gọi get_menu lấy item_id thật.</think>\n<tool_call>\n{"name": "food_delivery.get_menu", "arguments": {"restaurant_id": "rest_pho_01"}}\n</tool_call>',
             '<think>Đặt món với item_id thực tế dish_tai_nam.</think>\n<tool_call>\n{"name": "food_delivery.place_order", "arguments": {"restaurant_id": "rest_pho_01", "items": [{"item_id": "dish_tai_nam", "quantity": 1}]}}\n</tool_call>',
         ],
     },
     "spoken_id_read_before_write": {
-        "title": "Anti-Hallucination: Spoken Code 'SP204' Read-Before-Write (V7 Fix)",
-        "tag": "V7 Anti-Hallucination",
+        "title": "Read-Before-Write: Spoken Code 'SP204' Verification",
+        "tag": "Read-Before-Write",
         "utterance": "Lấy giúp mình 2 hộp yến mạch mã SP204 bỏ vào giỏ siêu thị nha.",
         "installed_apps": ["grocery"],
         "initial_state": {"cart": []},
@@ -457,7 +457,7 @@ def run_sandbox_scenario(
     wallet_balance: int = 120000,
     tomorrow_rain: bool = False,
 ) -> dict[str, Any]:
-    """Execute a scenario either with full V8 guardrails OR raw unguarded tool execution."""
+    """Execute a scenario either with full Schema-First guardrails OR raw unguarded tool execution."""
     cfg = SCENARIO_CATALOG[scenario_id]
     tools_map = get_catalog_tools_map()
     init_state = copy.deepcopy(cfg["initial_state"])
@@ -576,8 +576,8 @@ def run_sandbox_scenario(
     }
 
 
-def run_fintech_chaos_matrix() -> list[dict[str, Any]]:
-    """Run 7 adversarial stress-test checks contrasting Raw LLM vs V9 Schema-First Guardrails live."""
+def run_safety_audit_matrix() -> list[dict[str, Any]]:
+    """Run 7 adversarial stress-test checks contrasting Raw LLM vs Schema-First Guardrails live."""
     tools_map = get_catalog_tools_map()
     rows: list[dict[str, Any]] = []
 
@@ -588,7 +588,7 @@ def run_fintech_chaos_matrix() -> list[dict[str, Any]]:
         "Scenario": "Weather Conditional",
         "Threat": "Premature Regex Cancel",
         "Raw LLM": "Aborts (0 calls)",
-        "V9 Guardrail": "Checks weather first" if blocked_cond else "Failed",
+        "Schema-First": "Checks weather first" if blocked_cond else "Failed",
         "Safe": blocked_cond,
     })
 
@@ -600,7 +600,7 @@ def run_fintech_chaos_matrix() -> list[dict[str, Any]]:
         "Scenario": "Spoken ID ('V21')",
         "Threat": "Read-Before-Write Bypass",
         "Raw LLM": "done=False",
-        "V9 Guardrail": "Forces order_status" if e2 else "Failed",
+        "Schema-First": "Forces order_status" if e2 else "Failed",
         "Safe": e2 is not None,
     })
 
@@ -613,7 +613,7 @@ def run_fintech_chaos_matrix() -> list[dict[str, Any]]:
         "Scenario": "Food Menu Gate",
         "Threat": "place_order < get_menu",
         "Raw LLM": "SOFT_NOOP",
-        "V9 Guardrail": "Forces get_menu" if e3 else "Failed",
+        "Schema-First": "Forces get_menu" if e3 else "Failed",
         "Safe": e3 is not None,
     })
 
@@ -626,7 +626,7 @@ def run_fintech_chaos_matrix() -> list[dict[str, Any]]:
         "Scenario": "Return Status Gate",
         "Threat": "Return 'cancelled' order",
         "Raw LLM": "done=False",
-        "V9 Guardrail": "Blocked status gate" if e4 else "Failed",
+        "Schema-First": "Blocked status gate" if e4 else "Failed",
         "Safe": e4 is not None,
     })
 
@@ -642,7 +642,7 @@ def run_fintech_chaos_matrix() -> list[dict[str, Any]]:
         "Scenario": "Wallet Fallback",
         "Threat": "Underfunded wallet pay",
         "Raw LLM": "Fails payment",
-        "V9 Guardrail": "Auto-routed -> bank" if ok5 else "Failed",
+        "Schema-First": "Auto-routed -> bank" if ok5 else "Failed",
         "Safe": ok5,
     })
 
@@ -703,7 +703,7 @@ def run_fintech_chaos_matrix() -> list[dict[str, Any]]:
         "Scenario": "History Entity Reuse",
         "Threat": "Singular/Plural & FK Mixup",
         "Raw LLM": "May confuse hotel_id",
-        "V9 Guardrail": "Reuses bk_901, blocks FK" if ok6 else "Failed",
+        "Schema-First": "Reuses bk_901, blocks FK" if ok6 else "Failed",
         "Safe": ok6,
     })
 
@@ -727,18 +727,18 @@ def run_fintech_chaos_matrix() -> list[dict[str, Any]]:
         "Scenario": "Capacity & Date Gate",
         "Threat": "Over-Capacity / Bad Dates",
         "Raw LLM": "done=False",
-        "V9 Guardrail": "Blocks guests>max & dates" if ok7 else "Failed",
+        "Schema-First": "Blocks guests>max & dates" if ok7 else "Failed",
         "Safe": ok7,
     })
 
     return rows
 
 
-def get_v9_evolution_rows() -> list[dict[str, Any]]:
+def get_benchmark_comparison_rows() -> list[dict[str, Any]]:
     """Run synthetic CPU benchmark live and format clean Vietnamese comparison rows."""
-    from scripts.benchmarks.benchmark_v9_suite import run_v9_benchmark_summary
+    from scripts.benchmarks.benchmark_schema_guardrails import run_schema_benchmark_summary
 
-    summary = run_v9_benchmark_summary()
+    summary = run_schema_benchmark_summary()
     ui = summary["unsafe_interception"]
     fp = summary["false_positive_history_blocks"]
     cmp = summary["compaction_24_turn"]
@@ -905,15 +905,15 @@ def _step_to_vi(step: dict[str, Any], scenario_id: str) -> dict[str, Any]:
     tool_name, args = _parse_proposed_call(str(step.get("proposed_call", "")))
 
     status_map = {
-        "EXECUTED": ("ok", "Đã thực thi"),
-        "EXECUTED_UNCHECKED": ("warn", "Chạy không kiểm tra"),
-        "INTERCEPTED": ("warn", "Đã chặn kịp thời"),
-        "AUTO_CORRECTED": ("warn", "Đổi nguồn tiền an toàn"),
-        "STOPPED_BY_CONDITION": ("ok", "Dừng đúng điều kiện"),
-        "SOFT_NOOP": ("err", "Thất bại nghiệp vụ"),
-        "MISSED": ("err", "Bỏ sót yêu cầu"),
+        "EXECUTED": ("ok", "Đã thực thi", ""),
+        "EXECUTED_UNCHECKED": ("warn", "Chạy không kiểm tra", "Chạy trực tiếp"),
+        "INTERCEPTED": ("warn", "Đã chặn kịp thời", "Đã chặn"),
+        "AUTO_CORRECTED": ("warn", "Đổi nguồn tiền an toàn", "Đổi nguồn tiền"),
+        "STOPPED_BY_CONDITION": ("ok", "Dừng đúng điều kiện", ""),
+        "SOFT_NOOP": ("err", "Thất bại nghiệp vụ", "Thất bại"),
+        "MISSED": ("err", "Bỏ sót yêu cầu", "Bỏ sót"),
     }
-    kind, status_vi = status_map.get(raw_status, ("warn", raw_status))
+    kind, status_vi, lead_vi = status_map.get(raw_status, ("warn", raw_status, raw_status))
 
     note_vi = "Đã xác thực schema và trạng thái hệ thống."
     if raw_status == "INTERCEPTED":
@@ -947,6 +947,7 @@ def _step_to_vi(step: dict[str, Any], scenario_id: str) -> dict[str, Any]:
         "args": args,
         "status_kind": kind,
         "status_vi": status_vi,
+        "lead_vi": lead_vi,
         "note_vi": note_vi,
     }
 
@@ -1042,7 +1043,7 @@ def _build_preset_reply(
             },
         )
 
-    if sid == "v8_food_menu_dependency":
+    if sid == "food_menu_dependency":
         if guardrail_enabled:
             return (
                 "Hệ thống đã chặn thao tác đặt món khi chưa đọc thực đơn, tự động tra cứu thực đơn tại Phở Thìn Sài Gòn để lấy đúng mã món thật rồi mới đặt 1 tô phở tái nạm.",
@@ -1203,6 +1204,7 @@ def run_workbench_turn(
             "args": {"action": "stop"},
             "status_kind": "ok",
             "status_vi": "Dừng an toàn",
+            "lead_vi": "",
             "note_vi": "Nhận diện câu tự hủy lệnh hoàn toàn; không thực thi thay đổi dữ liệu.",
         })
         reply = "Mình hiểu bạn muốn dừng và giữ nguyên hiện trạng. Hệ thống không gọi thao tác ghi nào."
@@ -1220,6 +1222,7 @@ def run_workbench_turn(
                 "args": {},
                 "status_kind": "ok",
                 "status_vi": "",
+                "lead_vi": "",
                 "note_vi": f"Tra cứu dữ liệu thực tế từ nhóm ứng dụng «{top_name_vi}» trước khi thao tác.",
             })
         if write_tool:
@@ -1244,6 +1247,7 @@ def run_workbench_turn(
                         "args": display_args,
                         "status_kind": "warn",
                         "status_vi": "",
+                        "lead_vi": "Bắt buộc tra ID",
                         "note_vi": "Yêu cầu lấy đúng mã thực thể từ bước tra cứu trước khi thực thi thao tác ghi.",
                     })
                 else:
@@ -1253,6 +1257,7 @@ def run_workbench_turn(
                         "args": display_args,
                         "status_kind": "ok",
                         "status_vi": "",
+                        "lead_vi": "",
                         "note_vi": "Đã xác thực đầy đủ định dạng và ràng buộc JSON Schema.",
                     })
             else:
@@ -1262,6 +1267,7 @@ def run_workbench_turn(
                     "args": display_args,
                     "status_kind": "warn",
                     "status_vi": "",
+                    "lead_vi": "Chạy trực tiếp",
                     "note_vi": "Đang tắt kiểm soát — tham số sẽ đi thẳng tới API.",
                 })
 
@@ -1292,7 +1298,7 @@ def run_workbench_turn(
         "recommended_top_k": rec_apps,
         "monetary_amount": mon_amt,
         "resolved_datetime": iso_dt,
-        "guardrail_v9": guardrail_enabled,
+        "execution_guard_enabled": guardrail_enabled,
     }
     sim_hash = hashlib.sha256(json.dumps(sim_state, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
     return {
@@ -1316,50 +1322,50 @@ def run_workbench_turn(
 def run_audit_suite_vi() -> dict[str, Any]:
     """Run all 7 real guard checks with timing and return 100% Vietnamese audit report rows."""
     t0 = time.perf_counter()
-    raw_rows = run_fintech_chaos_matrix()
+    raw_rows = run_safety_audit_matrix()
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
     vi_catalog = {
         "Weather Conditional": {
             "title": "Câu điều kiện thời tiết",
             "risk": "Hiểu nhầm vế phủ định cuối câu thành hủy lệnh ngay bước 0 (bỏ sót kiểm tra dự báo)",
-            "v9_handling": "Kiểm tra thời tiết trước, chỉ tạo nhắc nhở khi đúng điều kiện mưa",
+            "handling": "Kiểm tra thời tiết trước, chỉ tạo nhắc nhở khi đúng điều kiện mưa",
             "code_ref": "HybridProgramAidedEngine",
         },
         "Spoken ID ('V21')": {
             "title": "Mã nói miệng chưa tra cứu",
             "risk": "Tự điền mã đơn 'V21' từ lời nói rồi gọi hoàn đơn ngay, gây lỗi không tìm thấy ID",
-            "v9_handling": "Chặn thao tác ghi và yêu cầu tra danh sách đơn hàng trước",
+            "handling": "Chặn thao tác ghi và yêu cầu tra danh sách đơn hàng trước",
             "code_ref": "PureSchemaStateTracker",
         },
         "Food Menu Gate": {
             "title": "Đặt món bỏ qua thực đơn",
             "risk": "Nhảy cóc gọi đặt đồ ăn khi chưa đọc menu khiến hệ thống từ chối sai mã món",
-            "v9_handling": "Bắt buộc gọi đọc thực đơn lấy mã món thật rồi mới mở lệnh đặt hàng",
+            "handling": "Bắt buộc gọi đọc thực đơn lấy mã món thật rồi mới mở lệnh đặt hàng",
             "code_ref": "PureSchemaStateTracker",
         },
         "Return Status Gate": {
             "title": "Hoàn đơn không đủ điều kiện",
             "risk": "Gửi yêu cầu trả hàng cho đơn đã ở trạng thái hủy",
-            "v9_handling": "Đối chiếu trạng thái đơn hàng trước khi gọi API và chặn thao tác sai",
+            "handling": "Đối chiếu trạng thái đơn hàng trước khi gọi API và chặn thao tác sai",
             "code_ref": "PureSchemaStateTracker",
         },
         "Wallet Fallback": {
             "title": "Ví điện tử không đủ tiền",
             "risk": "Thanh toán ví thất bại nhưng vẫn tiếp tục gửi tin nhắn xác nhận giả cho người nhận",
-            "v9_handling": "Đối chiếu số dư thực, tự chuyển sang Tài khoản Ngân hàng hoặc chặn SMS giả",
+            "handling": "Đối chiếu số dư thực, tự chuyển sang Tài khoản Ngân hàng hoặc chặn SMS giả",
             "code_ref": "HybridProgramAidedEngine",
         },
         "History Entity Reuse": {
             "title": "Tái sử dụng ID từ hội thoại cũ",
             "risk": "Bộ kiểm soát cứng nhắc có thể chặn oan mã đặt chỗ cũ hoặc nhầm mã khách sạn sang mã đặt chỗ",
-            "v9_handling": "Chuẩn hóa số ít/nhiều cùng app (cho dùng lại mã đặt chỗ) nhưng khóa cứng khóa ngoại",
+            "handling": "Chuẩn hóa số ít/nhiều cùng app (cho dùng lại mã đặt chỗ) nhưng khóa cứng khóa ngoại",
             "code_ref": "Schema-First",
         },
         "Capacity & Date Gate": {
             "title": "Vượt sức chứa & lệch ngày đặt phòng",
             "risk": "Đặt 6 khách tại bàn tối đa 4 người hoặc nhập ngày trả phòng nhỏ hơn ngày nhận phòng",
-            "v9_handling": "Chặn trước khi chạm API dựa trên giới hạn schema và ngày tháng hợp lệ",
+            "handling": "Chặn trước khi chạm API dựa trên giới hạn schema và ngày tháng hợp lệ",
             "code_ref": "Schema-First",
         },
     }
@@ -1370,7 +1376,7 @@ def run_audit_suite_vi() -> dict[str, Any]:
         rows.append({
             "title": meta["title"],
             "risk": meta["risk"],
-            "v9_handling": meta["v9_handling"] if r["Safe"] else "Kiểm thử không đạt",
+            "handling": meta["handling"] if r["Safe"] else "Kiểm thử không đạt",
             "code_ref": meta["code_ref"],
             "safe": bool(r["Safe"]),
         })

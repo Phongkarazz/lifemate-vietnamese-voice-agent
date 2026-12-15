@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Zero-dependency, 100% synthetic CPU benchmark comparing Raw LLM, V7 Legacy Rules,
-and V9 Schema-First Architecture across Safety, Generalization, Long-Context, and Latency.
+and Schema-First Architecture across Safety, Generalization, Long-Context, and Latency.
 
 Strict compliance: contains zero competition datasets, audio files, or private samples.
-Run directly: `python3 scripts/benchmarks/benchmark_v9_suite.py`
+Run directly: `python3 scripts/benchmarks/benchmark_schema_guardrails.py`
 """
 from __future__ import annotations
 
@@ -202,7 +202,7 @@ def _benchmark_unsafe_interception(catalog: dict[str, dict[str, Any]]) -> dict[s
         "id": "bench_safety",
         "context": {"installed_apps": {"stays": {"tools": ["stays.search", "stays.book", "stays.cancel"]}}},
     }
-    tracker = PureSchemaStateTracker(sample, "Kiểm thử an toàn V9", catalog)
+    tracker = PureSchemaStateTracker(sample, "Kiểm thử an toàn Schema-First", catalog)
     tracker.record_observation("pantry.list", {}, {"ok": True, "items": [{"id": "pan_01", "name": "Gạo"}]})
     tracker.record_observation(
         "stays.search",
@@ -489,8 +489,8 @@ def _benchmark_guardrail_latency(catalog: dict[str, dict[str, Any]], iterations:
     }
 
 
-def run_v9_benchmark_summary() -> dict[str, Any]:
-    """Run all synthetic V9 benchmarks on CPU and return structured metrics."""
+def run_schema_benchmark_summary() -> dict[str, Any]:
+    """Run all synthetic Schema-First benchmarks on CPU and return structured metrics."""
     catalog = _synthetic_catalog()
     return {
         "unsafe_interception": _benchmark_unsafe_interception(catalog),
@@ -512,9 +512,9 @@ def format_markdown_table(summary: dict[str, Any]) -> str:
     lt = summary["guardrail_latency"]
 
     lines = [
-        "### LifeMate V9 Reproducible CPU Benchmark (100% Synthetic Suite)",
+        "### LifeMate Schema-First CPU Benchmark (100% Synthetic Suite)",
         "",
-        "| Metric | Raw LLM | V7 Legacy Rules | V9 Schema-First |",
+        "| Metric | Raw LLM | Competition Rules (V7) | Schema-First |",
         "|---|---:|---:|---:|",
         f"| Unsafe Write Interception ({ui['total']} adversarial cases) | {ui['raw_pct']:.1f}% | {ui['v7_pct']:.1f}% | **{ui['v9_pct']:.1f}%** |",
         f"| History Entity False-Positive Block Rate ({fp['total']} follow-ups) | 0.0% (no guard) | {fp['v7_fp_pct']:.1f}% | **{fp['v9_fp_pct']:.1f}%** |",
@@ -528,5 +528,5 @@ def format_markdown_table(summary: dict[str, Any]) -> str:
 
 
 if __name__ == "__main__":
-    results = run_v9_benchmark_summary()
+    results = run_schema_benchmark_summary()
     print(format_markdown_table(results))

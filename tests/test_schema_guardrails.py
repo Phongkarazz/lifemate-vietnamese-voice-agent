@@ -1,4 +1,4 @@
-"""V9 Schema-First unit & regression tests (100% synthetic, zero competition data)."""
+"""Schema-First unit & regression tests (100% synthetic, zero competition data)."""
 from __future__ import annotations
 
 import sys
@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.benchmarks.benchmark_v9_suite import format_markdown_table, run_v9_benchmark_summary
+from scripts.benchmarks.benchmark_schema_guardrails import format_markdown_table, run_schema_benchmark_summary
 from src.asr import build_asr_hotwords_prompt
 from src.datetime_engine import VietnameseRelativeDateTimeEngine
 from src.guardrail import PureSchemaStateTracker
@@ -17,7 +17,7 @@ from src.prompt_builder import format_history_block
 from src.router import SemanticToolRouter
 
 
-class TestV9SchemaGuardrails(unittest.TestCase):
+class TestSchemaGuardrails(unittest.TestCase):
     def setUp(self) -> None:
         self.catalog = {
             "stays.search": {
@@ -466,14 +466,15 @@ class TestV9SchemaGuardrails(unittest.TestCase):
         # Recent turn 24 retains verbatim details
         self.assertIn("Đánh giá chi tiết dài dòng", compacted.split("[Lượt 24 - Người dùng]")[-1])
 
-    def test_benchmark_v9_suite_smoke(self) -> None:
-        summary = run_v9_benchmark_summary()
+    def test_benchmark_schema_guardrails_smoke(self) -> None:
+        summary = run_schema_benchmark_summary()
         self.assertEqual(summary["unsafe_interception"]["v9_pct"], 100.0)
         self.assertEqual(summary["false_positive_history_blocks"]["v9_fp_pct"], 0.0)
         self.assertEqual(summary["compaction_24_turn"]["entity_id_retention_pct"], 100.0)
         self.assertEqual(summary["zero_shot_hotwords"]["v9_pct"], 100.0)
         table = format_markdown_table(summary)
-        self.assertIn("V9 Schema-First", table)
+        self.assertIn("Schema-First", table)
+        self.assertNotIn("V9", table)
 
     def test_datetime_engine_no_monetary_weekday_false_positive_and_half_hour(self) -> None:
         base_iso = "2026-11-17T09:00:00+07:00"
