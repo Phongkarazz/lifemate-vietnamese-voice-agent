@@ -16,11 +16,11 @@ if hasattr(sys.stderr, 'reconfigure'): sys.stderr.reconfigure(encoding='utf-8', 
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from evaluate import evaluate_predictions
+from training.evaluate import evaluate_predictions
 from src.agent import LLMBackend, LifeMateAgent, build_preprocessor, fix_all_seeds
 from src.asr import Transcriber
 from src.router import SemanticToolRouter

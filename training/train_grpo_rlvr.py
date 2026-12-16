@@ -28,13 +28,18 @@ from peft import LoraConfig, PeftModel, get_peft_model
 from torch.utils.data import DataLoader, Dataset
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-ROOT = Path(__file__).resolve().parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+_HERE = Path(__file__).resolve().parent
+ROOT = _HERE.parent if (_HERE.parent / "src").is_dir() else _HERE
+for _p in (ROOT, _HERE):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 if str(ROOT / "train") not in sys.path:
     sys.path.insert(0, str(ROOT / "train"))
 
-from evaluate import _load_zaic_tools, compute_call_f1
+try:
+    from training.evaluate import _load_zaic_tools, compute_call_f1
+except ImportError:
+    from evaluate import _load_zaic_tools, compute_call_f1
 from zaic_tools import ToolEnv
 from zaic_tools.validate import catalog_tools
 

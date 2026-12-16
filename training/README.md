@@ -6,9 +6,9 @@ Thư mục này chứa toàn bộ mã nguồn huấn luyện, cấu hình siêu 
 
 ## 1. Cấu trúc mã nguồn training
 
-- `train_sft.py`: Huấn luyện LoRA/QLoRA SFT cho `Qwen/Qwen3-4B` với loss masking chỉ tính trên lượt assistant (`<think>` + `<tool_call>`), cố định seed (`42`).
-- `train_grpo_rlvr.py`: Tinh chỉnh tăng cường RLVR bằng thuật toán GRPO trực tiếp trên `zaic_tools.ToolEnv` (`R = 0.5 * StateMatch + 0.5 * FullToolCallF1`).
-- `merge_whisper_lora.py`: Gộp adapter Whisper LoRA vào base Whisper thành standalone model.
+- `training/train_sft.py`: Huấn luyện LoRA/QLoRA SFT cho `Qwen/Qwen3-4B` với loss masking chỉ tính trên lượt assistant (`<think>` + `<tool_call>`), cố định seed (`42`).
+- `training/train_grpo_rlvr.py`: Tinh chỉnh tăng cường RLVR bằng thuật toán GRPO trực tiếp trên `zaic_tools.ToolEnv` (`R = 0.5 * StateMatch + 0.5 * FullToolCallF1`).
+- `training/merge_whisper_lora.py`: Gộp adapter Whisper LoRA vào base Whisper thành standalone model.
 - `scripts/merge_qwen_lora.py`: Gộp adapter Qwen3-4B LoRA vào base `Qwen/Qwen3-4B` để phục vụ inference offline trong Docker.
 - `scripts/data/`: Các script xây dựng dữ liệu SFT từ tập `train/` của BTC (`generate_reasoning_sft.py`, `build_v5_sft_dataset.py`, `build_rsft_dataset.py`, v.v.).
 - `configs/`: Các file JSON cấu hình siêu tham số cho SFT và GRPO (`train_sft_v5_expanded.json`, `train_grpo_rlvr.json`, v.v.).
@@ -39,7 +39,7 @@ python3 scripts/data/generate_reasoning_sft.py
 python3 scripts/data/build_v5_sft_dataset.py
 
 # Bước 2: Huấn luyện SFT LoRA trên Qwen/Qwen3-4B (seed=42)
-python3 train_sft.py \
+python3 training/train_sft.py \
     --model Qwen/Qwen3-4B \
     --data-dir data/sft/candidates/v5_expanded \
     --output-dir checkpoints/qwen3-4b-zac-lora-v5-expanded \
@@ -47,7 +47,7 @@ python3 train_sft.py \
     --max-seq-len 8192 --lora-r 32 --lora-alpha 64 --weighted-loss --optimized
 
 # Bước 3 (Tùy chọn): Tinh chỉnh GRPO-RLVR trên ToolEnv
-python3 train_grpo_rlvr.py \
+python3 training/train_grpo_rlvr.py \
     --model Qwen/Qwen3-4B \
     --lora-path checkpoints/qwen3-4b-zac-lora-v5-expanded \
     --output-dir checkpoints/qwen3-4b-zac-lora-grpo-rlvr

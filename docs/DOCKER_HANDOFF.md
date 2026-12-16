@@ -32,7 +32,7 @@ zalo-challenge/
 ├── scripts/
 │   └── prepare_saved_models.py   # Script hỗ trợ tải / merge LoRA / kiểm tra model
 ├── src/                      # Core agent, ASR (Whisper), guardrail, fallback
-├── training_code/            # Code train + configs (Dockerfile sẽ copy vào /code/training_code/)
+├── training/                 # Code train + notebooks (Dockerfile sẽ copy vào /code/training_code/)
 ├── predict.py                # Entrypoint suy luận offline
 ├── predict.sh                # Script BTC gọi khi chấm tự động
 ├── start_jupyter.sh          # Script BTC gọi để bật JupyterLab (token zac2026)
@@ -103,7 +103,7 @@ python scripts/prepare_saved_models.py --check-only
 
 Nếu cả 2 mục `[OK]` là đạt.
 
-> **Nhắc nhỏ**: Nếu team upload checkpoint hoặc dữ liệu train lên HuggingFace / Google Drive, nhớ điền link vào `training_code/README.md` trước khi build để đáp ứng yêu cầu tái lập của BTC.
+> **Nhắc nhỏ**: Nếu team upload checkpoint hoặc dữ liệu train lên HuggingFace / Google Drive, nhớ điền link vào `training/README.md` trước khi build để đáp ứng yêu cầu tái lập của BTC.
 
 ---
 

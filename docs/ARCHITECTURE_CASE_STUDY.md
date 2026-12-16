@@ -23,7 +23,7 @@ Running `< 6B` models in multi-step Vietnamese tool calling exposes three sharp 
 
 Fine-tuning `Qwen/Qwen3-4B` (`bf16`, `LoRA r=128, alpha=256`, `paged_adamw_8bit`) up to `MAX_SEQ_LEN = 9216` on a single **24GB NVIDIA L4 (`22.03 GiB` usable VRAM)** naively allocates `[B, T, V]` float32 logits tensors (`~5.30 GiB` for the cross-entropy head alone), triggering out-of-memory failures.
 
-- **Engineering Fix:** Implemented **`ChunkedLossTrainer`** inside [`train_sft.py`](../train_sft.py) and [`notebooks/Train_Qwen3_4B_ZAIC2026_V7_L4_Max.ipynb`](../notebooks/Train_Qwen3_4B_ZAIC2026_V7_L4_Max.ipynb), computing `lm_head` projections and cross-entropy strictly over active assistant target slices in **256-token chunks**.
+- **Engineering Fix:** Implemented **`ChunkedLossTrainer`** inside [`training/train_sft.py`](../training/train_sft.py) and [`training/notebooks/Train_Qwen3_4B_ZAIC2026_V7_L4_Max.ipynb`](../training/notebooks/Train_Qwen3_4B_ZAIC2026_V7_L4_Max.ipynb), computing `lm_head` projections and cross-entropy strictly over active assistant target slices in **256-token chunks**.
 - **Measured Result:** Reduced cross-entropy logits peak memory from **5.30 GiB -> 0.15 GiB**, held peak L4 training VRAM at **14.02 / 22.03 GiB**, and improved validation loss cleanly from **0.020576 (V6)** down to **0.019530 (V7, `checkpoint-250`)**.
 
 ---
@@ -64,9 +64,9 @@ To solve those bottlenecks generically without per-app hardcoding, the runtime w
 
 ---
 
-## 5. Reproducible CPU Benchmark (`scripts/benchmarks/benchmark_v9_suite.py`)
+## 5. Reproducible CPU Benchmark (`scripts/benchmarks/benchmark_schema_guardrails.py`)
 
-Measured locally on CPU using 100% clean synthetic scenarios (`python3 scripts/benchmarks/benchmark_v9_suite.py`):
+Measured locally on CPU using 100% clean synthetic scenarios (`python3 scripts/benchmarks/benchmark_schema_guardrails.py`):
 
 ### Reproducible CPU Benchmark (100% Synthetic Suite)
 

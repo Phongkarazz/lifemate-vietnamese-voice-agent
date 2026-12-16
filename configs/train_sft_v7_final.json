@@ -55,5 +55,5 @@
     "bf16": true,
     "tf32": true
   },
-  "recommended_cli_command": "python train_sft.py --config configs/train_sft_v7_final.json --optimized"
+  "recommended_cli_command": "python training/train_sft.py --config configs/train_sft_v7_final.json --optimized"
 }

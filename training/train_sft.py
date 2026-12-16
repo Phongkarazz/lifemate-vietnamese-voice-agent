@@ -9,6 +9,11 @@ if hasattr(sys.stderr, 'reconfigure'): sys.stderr.reconfigure(encoding='utf-8', 
 from pathlib import Path
 from typing import Any
 
+_HERE = Path(__file__).resolve().parent
+ROOT = _HERE.parent if (_HERE.parent / "src").is_dir() else _HERE
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 from src.agent import render_chatml_preserving_think
 
 

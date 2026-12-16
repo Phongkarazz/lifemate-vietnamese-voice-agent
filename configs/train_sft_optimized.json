@@ -42,5 +42,5 @@
     "bf16": true,
     "tf32": true
   },
-  "recommended_cli_command": "python train_sft.py --model Qwen/Qwen3-4B --data-dir data/sft/candidates/simulator_grounded_merged_v1.1 --output-dir checkpoints/qwen3-4b-zac-lora-merged-v1.1 --epochs 3 --batch-size 2 --grad-accum 8 --lr 2e-4 --max-seq-len 9216 --lora-r 32 --lora-alpha 64 --optimized"
+  "recommended_cli_command": "python training/train_sft.py --model Qwen/Qwen3-4B --data-dir data/sft/candidates/simulator_grounded_merged_v1.1 --output-dir checkpoints/qwen3-4b-zac-lora-merged-v1.1 --epochs 3 --batch-size 2 --grad-accum 8 --lr 2e-4 --max-seq-len 9216 --lora-r 32 --lora-alpha 64 --optimized"
 }

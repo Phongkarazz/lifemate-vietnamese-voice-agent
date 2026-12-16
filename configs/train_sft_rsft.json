@@ -48,5 +48,5 @@
     "bf16": true,
     "tf32": true
   },
-  "recommended_cli_command": "python train_sft.py --model Qwen/Qwen3-4B --data-dir data/sft/candidates/rsft --output-dir checkpoints/qwen3-4b-zac-lora-rsft --epochs 3 --batch-size 2 --grad-accum 8 --lr 2e-4 --max-seq-len 8192 --lora-r 32 --lora-alpha 64 --optimized"
+  "recommended_cli_command": "python training/train_sft.py --model Qwen/Qwen3-4B --data-dir data/sft/candidates/rsft --output-dir checkpoints/qwen3-4b-zac-lora-rsft --epochs 3 --batch-size 2 --grad-accum 8 --lr 2e-4 --max-seq-len 8192 --lora-r 32 --lora-alpha 64 --optimized"
 }
