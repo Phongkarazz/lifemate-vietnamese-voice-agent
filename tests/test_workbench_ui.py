@@ -246,24 +246,31 @@ class TestWorkbenchUI(unittest.TestCase):
     def test_docs_links_resolve_and_have_zero_vibe_terms(self) -> None:
         import re
 
-        doc_files = [
-            ROOT / "README.md",
-            ROOT / "docs" / "ARCHITECTURE_CASE_STUDY.md",
-            ROOT / "docs" / "DOCKER_HANDOFF.md",
-            ROOT / "docs" / "PRODUCT_SPEC.md",
-            ROOT / "training" / "README.md",
-        ]
         link_re = re.compile(r"\[[^\]]+\]\(([^)#]+)\)")
-        for doc in doc_files:
+        all_docs = [ROOT / "README.md", ROOT / "training" / "README.md"] + sorted((ROOT / "docs").rglob("*.md"))
+        for doc in all_docs:
             text = doc.read_text(encoding="utf-8")
             for banned in ("benchmark_v9_suite", "V8_RESEARCH_ROADMAP", "Control Tower", "vibe-coding", "chaos_matrix"):
-                self.assertNotIn(banned, text, f"Found '{banned}' in {doc.name}")
+                self.assertNotIn(banned, text, f"Found '{banned}' in {doc.relative_to(ROOT)}")
             for target in link_re.findall(text):
                 target = target.strip()
                 if target.startswith(("http://", "https://", "mailto:")):
                     continue
                 resolved = (doc.parent / target).resolve()
-                self.assertTrue(resolved.exists(), f"Broken link '{target}' in {doc.name}")
+                self.assertTrue(resolved.exists(), f"Broken link '{target}' in {doc.relative_to(ROOT)}")
+
+    def test_configs_recommended_cli_commands_point_to_existing_scripts(self) -> None:
+        import json
+
+        for cfg_path in sorted((ROOT / "configs").glob("*.json")):
+            data = json.loads(cfg_path.read_text(encoding="utf-8"))
+            cmd = data.get("recommended_cli_command")
+            if not cmd:
+                continue
+            parts = cmd.split()
+            py_script = next((tok for tok in parts if tok.endswith(".py")), None)
+            self.assertIsNotNone(py_script, f"No .py script in {cfg_path.name}")
+            self.assertTrue((ROOT / str(py_script)).is_file(), f"Missing script '{py_script}' in {cfg_path.name}")
 
     def test_zero_vibe_coding_or_legacy_version_terms_in_backend_and_benchmark(self) -> None:
         from scripts.benchmarks.benchmark_schema_guardrails import (
