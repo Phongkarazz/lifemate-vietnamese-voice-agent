@@ -164,7 +164,10 @@ class TestTrainingAndScripts(unittest.TestCase):
         self.assertGreaterEqual(float(kl.item()), 0.0)
 
     def test_hammer_mask_catalog_tool_spec_masks_xref_and_one_of(self) -> None:
-        from scripts.data.build_hammer_when2call_dataset import mask_catalog_tool_spec
+        try:
+            from scripts.data.build_hammer_when2call_dataset import mask_catalog_tool_spec
+        except ModuleNotFoundError:
+            self.skipTest("scripts/data/ is excluded from public repository checkout")
 
         spec = {
             "name": "ecommerce.request_return",

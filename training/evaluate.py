@@ -258,7 +258,8 @@ def evaluate_predictions(
             print("\n" + "-" * 65)
             print("1. MA TRẬN NHẦM LẪN 3 NHÓM HÀNH ĐỘNG (ACTION TRIAGE MATRIX)")
             print("-" * 65)
-            print(f"{'GT \\ Pred':<15} | {'DOABLE':<10} | {'ASK_INFO':<10} | {'REJECT':<10} | {'Tổng GT':<8} | {'Recall':<8}")
+            gt_pred_header = "GT \\ Pred"
+            print(f"{gt_pred_header:<15} | {'DOABLE':<10} | {'ASK_INFO':<10} | {'REJECT':<10} | {'Tổng GT':<8} | {'Recall':<8}")
             print("-" * 65)
             total_corr = 0
             for g in triage_classes:
