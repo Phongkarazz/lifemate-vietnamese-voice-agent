@@ -1,0 +1,38 @@
+[importlinter]
+root_packages =
+    src
+    demo
+    ui
+    inference
+    training
+include_external_packages = False
+
+[importlinter:contract:src-decoupled]
+name = Core runtime (src) must not import demo, ui, training, or inference
+type = forbidden
+source_modules =
+    src
+forbidden_modules =
+    demo
+    ui
+    training
+    inference
+
+[importlinter:contract:demo-decoupled]
+name = Sandbox layer (demo) must not import ui, training, or inference
+type = forbidden
+source_modules =
+    demo
+forbidden_modules =
+    ui
+    training
+    inference
+
+[importlinter:contract:ui-decoupled]
+name = Presentation layer (ui) must not import training or inference
+type = forbidden
+source_modules =
+    ui
+forbidden_modules =
+    training
+    inference

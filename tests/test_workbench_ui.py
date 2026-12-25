@@ -133,6 +133,8 @@ class TestWorkbenchUI(unittest.TestCase):
         if (ROOT / "ui").is_dir():
             for p in sorted((ROOT / "ui").glob("*.py")):
                 ui_sources.append(p.read_text(encoding="utf-8"))
+            for p in sorted((ROOT / "ui" / "assets").glob("*.css")):
+                ui_sources.append(p.read_text(encoding="utf-8"))
         combined_ui_src = "\n".join(ui_sources)
         app_src_l = combined_ui_src.lower()
         sample_outputs = " ".join(

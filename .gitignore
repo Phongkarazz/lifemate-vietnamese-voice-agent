@@ -26,3 +26,16 @@ data/
 *.wav
 .env
 .superpowers/
+
+# Security & Secret Hygiene (managed by project-pro)
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+service-account*.json

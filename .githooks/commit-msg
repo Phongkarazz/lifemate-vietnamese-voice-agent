@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [ -f "$HOME/.gemini/config/skills/project-pro/scripts/project_pro.py" ]; then
+  python3 "$HOME/.gemini/config/skills/project-pro/scripts/project_pro.py" check-commit-msg --file "$1"
+fi
