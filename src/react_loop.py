@@ -1,7 +1,6 @@
 """Stepwise deterministic ReAct state machine with schema-first tool guardrails."""
 from __future__ import annotations
 
-import copy
 import json
 from typing import Any
 

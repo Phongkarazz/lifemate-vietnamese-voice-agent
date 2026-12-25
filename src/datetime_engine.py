@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import re
 from datetime import datetime, timedelta
-from typing import Any
 
 WEEKDAY_MAP = {
     "thứ hai": 0, "thứ 2": 0, "t2": 0,
@@ -96,7 +95,7 @@ class VietnameseRelativeDateTimeEngine:
         if not current_time_iso:
             return None
         try:
-            base_dt = datetime.fromisoformat(current_time_iso)
+            datetime.fromisoformat(current_time_iso)
         except Exception:
             return None
 

@@ -7,11 +7,11 @@ from typing import Any
 from demo.catalog import FULL_CATALOG_APPS, get_catalog_tools_map
 from src.asr_fallback import SafeContextPreprocessor
 from src.datetime_engine import VietnameseRelativeDateTimeEngine
-from src.guardrail import parse_tool_calls
 from src.hybrid_engine import HybridProgramAidedEngine
 from src.number_parser import extract_monetary_amount, extract_vietnamese_amount
 from src.prompt_builder import build_allowed_tools_block
 from src.router import SemanticToolRouter
+
 
 def _now_vn_iso() -> str:
     """Return current wall-clock time in Vietnam timezone (UTC+7)."""

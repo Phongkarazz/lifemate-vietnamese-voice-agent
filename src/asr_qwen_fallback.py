@@ -6,10 +6,8 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from src.asr import build_asr_hotwords_prompt, clean_asr_transcript
 from src.asr_context import SafeContextPreprocessor
 from src.asr_slots import ASRProvenanceRecord, extract_critical_slots
-from src.preprocessor_a import strip_accents
 
 
 class Qwen3ASRTranscriber:
@@ -37,6 +35,7 @@ class Qwen3ASRTranscriber:
             return
         import sys
         import types
+
         import torch
 
         # Optional Japanese forced-aligner dependency (`nagisa`) has no prebuilt cp314 wheel

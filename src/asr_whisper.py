@@ -1,20 +1,12 @@
 """Offline Faster-Whisper ASR transcriber with disk caching and provenance."""
 from __future__ import annotations
 
-from __future__ import annotations
-
 import json
 import re
 from pathlib import Path
 from typing import Any
 
 from .asr_text import (
-    APP_DOMAIN_HOTWORDS,
-    _HALLUCINATION_PATTERNS,
-    _PHONETIC_RULES,
-    _WORD_LOOP_RE,
-    _append_unique_ci,
-    _is_readable_hotword_enum,
     build_asr_hotwords_prompt,
     clean_asr_transcript,
 )

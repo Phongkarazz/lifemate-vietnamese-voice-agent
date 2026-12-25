@@ -10,13 +10,13 @@ from demo.nlp_vi import (
     _fmt_iso_vi,
     _fmt_vnd_vi,
     _now_vn_iso,
-    _parse_proposed_call,
     _preset_state_rows_vi,
     _step_to_vi,
     analyze_vietnamese_utterance,
 )
 from demo.sandbox import SCENARIO_CATALOG, run_sandbox_scenario
 from src.guardrail import PureSchemaStateTracker
+
 
 def _build_preset_reply(
     sid: str,
