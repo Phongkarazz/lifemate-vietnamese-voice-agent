@@ -1,0 +1,30 @@
+[project]
+name = "lifemate-vietnamese-voice-agent"
+version = "0.2.0"
+description = "Offline Vietnamese voice-to-action agent (<6B SLM) with schema-first guardrails and interactive Streamlit workbench."
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = [
+    ".git",
+    ".agents",
+    "__pycache__",
+    "saved_models",
+    "training/notebooks",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"app.py" = ["E402"]
+"src/__init__.py" = ["F401"]
+"src/guardrail.py" = ["F401"]
+"src/agent.py" = ["F401"]
+"src/asr.py" = ["F401"]
+"src/asr_fallback.py" = ["F401"]
+"demo/scenarios.py" = ["F401"]

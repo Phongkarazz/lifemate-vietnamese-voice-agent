@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.2.0",
+  "generator": "project-pro",
+  "updatedAt": "2026-12-25T06:39:05Z",
+  "projectName": "lifemate-vietnamese-voice-agent",
+  "productCategory": "web-app",
+  "stack": "python",
+  "stackLabel": "Backend Python (FastAPI / Async / DDD)",
+  "architecture": "lightweight",
+  "pattern": "service-repo",
+  "referenceRepo": "zhanymkanov/fastapi-best-practices",
+  "referenceRepoUrl": "https://github.com/zhanymkanov/fastapi-best-practices",
+  "fileLineLimits": {
+    "warn": 300,
+    "fail": 450
+  },
+  "selectedFeatures": [
+    "solid-dry",
+    "arch-lint",
+    "testing-ci"
+  ],
+  "selectedAgentTargets": [
+    "adr-docs",
+    "agents-root",
+    "git-security-hooks",
+    "persistent-memory"
+  ],
+  "commands": {
+    "build": "python3 -m compileall src",
+    "test_all": "pytest",
+    "test_single": "pytest tests/modules/<module>/test_<name>.py -k '<test_fn>'",
+    "lint": "ruff check . && ruff format --check . && mypy --strict src",
+    "sec_audit": "pip-audit"
+  }
+}

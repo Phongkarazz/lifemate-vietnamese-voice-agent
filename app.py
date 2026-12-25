@@ -14,12 +14,27 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import demo.audit_suite as _audit_suite_mod  # noqa: E402
+import demo.catalog as _catalog_mod  # noqa: E402
+import demo.nlp_vi as _nlp_vi_mod  # noqa: E402
+import demo.sandbox as _sandbox_mod  # noqa: E402
 import demo.scenarios as _scenarios_mod  # noqa: E402
+import demo.workbench as _workbench_mod  # noqa: E402
 import ui.components as _components_mod  # noqa: E402
 import ui.styles as _styles_mod  # noqa: E402
 import ui.views as _views_mod  # noqa: E402
 
-for _mod in (_scenarios_mod, _styles_mod, _components_mod, _views_mod):
+for _mod in (
+    _catalog_mod,
+    _sandbox_mod,
+    _nlp_vi_mod,
+    _audit_suite_mod,
+    _workbench_mod,
+    _scenarios_mod,
+    _styles_mod,
+    _components_mod,
+    _views_mod,
+):
     importlib.reload(_mod)
 
 from ui.components import render_top_bar  # noqa: E402
