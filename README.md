@@ -1,53 +1,53 @@
-# LifeMate — Vietnamese Voice-to-Action Agent (< 6B Offline SLM)
+# LifeMate — Vietnamese Voice-to-Action Agent
 
-![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
-![Base LLM](https://img.shields.io/badge/LLM-Qwen3--4B%20LoRA%20(r%3D128)-orange)
-![Public Score](https://img.shields.io/badge/Public%20Score-49.60-brightgreen)
-![Private Score](https://img.shields.io/badge/Private%20Score-36.05%20(%2B9.65%20ASR%20Fix)-0068FF)
-![Architecture](https://img.shields.io/badge/Guardrails-Schema--First-059669)
-![Deployment](https://img.shields.io/badge/Docker-Offline%20--network%20none-informational)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-lifemate--vietnamese--voice--agent.streamlit.app-0068FF)](https://lifemate-vietnamese-voice-agent.streamlit.app/)
+[![CI](https://github.com/Phongkarazz/lifemate-vietnamese-voice-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Phongkarazz/lifemate-vietnamese-voice-agent/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit-0068FF)](https://lifemate-vietnamese-voice-agent.streamlit.app/)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)
+![Offline <6B](https://img.shields.io/badge/Offline-%3C6B%20SLM-059669)
 
-End-to-end offline Vietnamese **Voice-to-Action AI Agent** built for the **Zalo AI Challenge 2026 (LifeMate Track)** and refactored post-competition into a **Schema-First Architecture** for zero-shot app scaling, 24-turn context compaction, and deterministic transaction safety.
+End-to-end offline Vietnamese **Voice-to-Action AI Agent** (`~4.8B` total parameters) built for the **Zalo AI Challenge 2026 (LifeMate Track)**. Refactored post-competition into a modular 3-layer **Schema-First** architecture (`ui -> demo -> src`) with zero-shot app scaling, 24-turn context compaction, and deterministic transaction safety.
 
-> **Try Live Workbench:** [https://lifemate-vietnamese-voice-agent.streamlit.app/](https://lifemate-vietnamese-voice-agent.streamlit.app/) &nbsp;·&nbsp; **Architecture Deep-Dive:** [`docs/ARCHITECTURE_CASE_STUDY.md`](docs/ARCHITECTURE_CASE_STUDY.md) &nbsp;·&nbsp; **Product Spec:** [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md)
+[Live Workbench](https://lifemate-vietnamese-voice-agent.streamlit.app/) · [Architecture Case Study](docs/ARCHITECTURE_CASE_STUDY.md) · [ADR-0001](docs/architecture/ADR-0001-architecture.md) · [Product Spec](docs/PRODUCT_SPEC.md) · [Docker Handoff](docs/DOCKER_HANDOFF.md)
 
 ---
 
-## Interactive Workbench & Product Showcase
+## Interactive Workbench
 
-Built as a focused split-pane **LifeMate Workbench** (chat + action receipt on the left, live execution rail + device state inspector on the right) executing genuine `src/` Python modules offline on CPU. Try it live at **[lifemate-vietnamese-voice-agent.streamlit.app](https://lifemate-vietnamese-voice-agent.streamlit.app/)** or run locally (`streamlit run app.py`):
+The split-pane **LifeMate Workbench** executes real `src/` runtime modules offline on CPU — pairing a natural Vietnamese command pane with a live execution rail and state inspector.
 
-| 1. Unified Split-Pane Workbench (`Kiểm soát thực thi Bật`) | 2. Unguarded Failure Replay (`Tắt kiểm soát`) |
+![LifeMate Workbench — Split-pane safe execution view](assets/screenshots/01_assistant.png)
+
+<details>
+<summary>More screenshots: unguarded failure replay, safety audit console &amp; telemetry</summary>
+
+| Unguarded Failure Replay (guardrail disabled) | Safety Audit Console (7/7 adversarial checks) |
 |---|---|
-| ![LifeMate Workbench Safe Mode](assets/screenshots/01_assistant.png) | ![LifeMate Workbench Unguarded Risk](assets/screenshots/02_sandbox.png) |
+| ![Unguarded failure replay](assets/screenshots/02_sandbox.png) | ![Safety audit console](assets/screenshots/03_safety.png) |
 
-| 3. Safety Audit Console (`7/7 Kịch bản Đạt`) | 4. Engineering Telemetry & CPU Benchmark |
-|---|---|
-| ![Safety Audit Console](assets/screenshots/03_safety.png) | ![Engineering Telemetry & Benchmark](assets/screenshots/04_architecture.png) |
+| Engineering Telemetry &amp; CPU Benchmark |
+|---|
+| ![Engineering telemetry and benchmark](assets/screenshots/04_architecture.png) |
 
-> **Data & IP Compliance Note:** Per the Zalo AI Challenge 2026 regulations, all competition datasets (`train/`, `public_test/`, `private_test/`, audio `.wav` files, and competition submissions) are strictly excluded from this repository. Clean synthetic scenarios power [`examples/offline_agent_demo.py`](examples/offline_agent_demo.py), [`scripts/benchmarks/benchmark_schema_guardrails.py`](scripts/benchmarks/benchmark_schema_guardrails.py), and [`tests/`](tests/).
+</details>
 
----
-
-## Competition Results & Silent-Bug Post-Mortem
-
-- **Model Size Budget:** `< 6B` total parameters (`< 5B` LLM): `Qwen/Qwen3-4B` (~4.0B) + `faster-whisper-large-v3-turbo-ct2` (~0.8B) = **~4.8B parameters**
-- **Context & Runtime SLA:** `<= 16,384` context tokens · `<= 30s / sample` · **100% deterministic offline execution** (`temperature = 0`, `--network none` Docker container)
-- **Public Leaderboard Progression (Team Highest):**
-  `25.80` → `34.40` → `44.20` → **`49.30` (V6)** → **`49.60` (V7 Final)**
-- **Private Evaluation & Root-Cause Recovery (`26.40` → `36.05`, `+9.65` points):**
-  - Auditing the initial `26.40` blind evaluation uncovered a silent pipeline misconfiguration: ASR inference fell back to base `faster-whisper-large-v3-turbo-ct2` weights instead of the fine-tuned Vietnamese checkpoint, compounded by shared cache/resume collisions.
-  - Isolating fresh ASR caches, re-running with the fine-tuned Vietnamese Whisper checkpoint, and verifying deterministic `state_hash` replay across all outputs lifted the Private Score by **`+9.65` points to `36.05`**.
-  - General engineering bottlenecks surfaced during multi-turn evaluation—long-horizon context bloat, multi-turn ASR compounding, and unseen tool schemas—directly drove the post-competition **Schema-First Architecture** redesign below.
+> **Data & IP Compliance:** Competition datasets, audio `.wav` files, and submission `.jsonl` outputs are excluded from this repository. All demos, benchmarks, and tests run on synthetic scenarios.
 
 ---
 
-## Reproducible CPU Benchmark (100% Synthetic Suite)
+## Evaluation & Benchmarks
 
-Run `python3 scripts/benchmarks/benchmark_schema_guardrails.py` locally (zero GPU or external API required):
+### Competition Results (Offline `< 6B` Container)
 
-| Metric | Raw LLM | Competition Rules (V7) | Schema-First |
+- **Parameter Budget:** `Qwen/Qwen3-4B` (`~4.0B`) + `faster-whisper-large-v3-turbo-ct2` (`~0.8B`) = **`~4.8B` parameters** (`< 6B` total, `< 5B` LLM).
+- **Runtime SLA:** `<= 16,384` context tokens · `<= 30s / sample` · deterministic offline decoding (`temperature = 0`, `--network none`).
+- **Public Leaderboard Progression:** `25.80` → `34.40` → `44.20` → `49.30` → **`49.60` (Final)**.
+- **Private Evaluation Recovery (`26.40` → `36.05`, `+9.65` pts):** Auditing the initial `26.40` blind run caught a silent fallback loading base Whisper weights instead of the fine-tuned Vietnamese checkpoint, compounded by shared cache/resume collisions. Isolating caches and validating deterministic `state_hash` replays recovered **`+9.65` points**.
+
+### Reproducible CPU Benchmark (Synthetic Suite)
+
+Run `python3 scripts/benchmarks/benchmark_schema_guardrails.py` locally with zero GPU or external API dependencies:
+
+| Metric | Raw LLM | Competition Rules | Schema-First |
 |---|---:|---:|---:|
 | Unsafe Write Interception (10 adversarial cases) | 0.0% | 20.0% | **100.0%** |
 | History Entity False-Positive Block Rate (5 follow-ups) | 0.0% (no guard) | 100.0% | **0.0%** |
@@ -59,90 +59,88 @@ Run `python3 scripts/benchmarks/benchmark_schema_guardrails.py` locally (zero GP
 
 ---
 
-## System Architecture
+## Architecture
+
+Enforced via [`.importlinter`](.importlinter) and [`scripts/check_core_gates.py`](scripts/check_core_gates.py): `ui -> demo -> src`, with `src/` completely decoupled from UI, training, and inference runners. See [ADR-0001](docs/architecture/ADR-0001-architecture.md) and the [Architecture Case Study](docs/ARCHITECTURE_CASE_STUDY.md) for design rationale and memory profiling.
 
 ```mermaid
 flowchart LR
-    A["Vietnamese Voice Audio (.wav)"] --> B["ASR Engine<br/>Whisper Turbo CT2 + Catalog Hotwords"]
-    B --> C["Language Preprocessor<br/>SafeContextPreprocessor & Normalizer"]
-    C --> D["History-Aware Router + Compactor<br/>TF-IDF + 24-Turn ID-Safe Compression"]
+    A["Vietnamese Audio (.wav)"] --> B["ASR Engine<br/>Whisper Turbo CT2 + Hotwords"]
+    B --> C["Context Preprocessor<br/>Safe Alignment & Normalizer"]
+    C --> D["History-Aware Router<br/>TF-IDF + 24-Turn Compactor"]
     D --> E["Qwen3-4B + LoRA (r=128)<br/>ReAct &lt;think&gt; + &lt;tool_call&gt;"]
-    E --> F["Schema-First Guardrails<br/>PureSchemaStateTracker + ActionTriage + HybridEngine"]
+    E --> F["Schema-First Guardrails<br/>StateTracker + ActionTriage + HybridEngine"]
     F -->|Precheck Failed| E
     F -->|Verified Call| G["ToolEnv Sandbox<br/>State Hash & Tool Calls"]
 ```
 
-### Core Engineering Highlights
-
-1. **Zero-Truncation Long-Context Fine-Tuning on 24GB NVIDIA L4** ([`training/notebooks/Train_Qwen3_4B_ZAIC2026_V7_L4_Max.ipynb`](training/notebooks/Train_Qwen3_4B_ZAIC2026_V7_L4_Max.ipynb), [`training/train_sft.py`](training/train_sft.py)):
-   - Full multi-turn tool trajectories span up to **8.5k–8.8k tokens** (`MAX_SEQ_LEN = 9216`), overflowing naive 4k/8k caps and truncating final `<tool_call>` turns.
-   - Implemented **`ChunkedLossTrainer`** computing `lm_head` + cross-entropy in 256-token active assistant chunks, slashing CE logits memory from **5.30 GiB → 0.15 GiB** (`14.02 / 22.03 GiB` peak L4 VRAM) with native `bf16` + `LoRA r=128, alpha=256`, converging to `val_loss = 0.019530` at `checkpoint-250`.
-
-2. **Schema-First Execution Guardrails** ([`src/guardrail.py`](src/guardrail.py), [`src/action_triage.py`](src/action_triage.py)):
-   - **Singular/Plural & FK Isolation:** Reconciles singular tool outputs (`booking`, `appointment`, `item`) with plural `x-ref` declarations (`bookings`, `appointments`, `items`) inside the same app (**0% false-positive history blocks**), isolates foreign keys from primary entity IDs, and keeps cross-app collections strictly locked.
-   - **Generic Constraint & Dependency Gates:** Enforces `x-one-of` groups, temporal ordering (`check_in < check_out`, `start_date <= end_date`), ISO-8601 `+07:00` offsets, `max_guests` capacity, `available` flags, `room_type`, `slots` / operating hours, `episode` bounds, `get_menu` before `place_order`, and return eligibility.
-
-3. **Zero-Shot App Scaling & 24-Turn Compaction** ([`src/asr.py`](src/asr.py), [`src/router.py`](src/router.py), [`src/prompt_builder.py`](src/prompt_builder.py)):
-   - **Catalog-Driven ASR Hotwords:** Automatically harvests `name_vi`, description clauses, and readable `enum` values for newly added apps alongside history entity names.
-   - **History-Aware Semantic Routing:** Blends `(1,2)`-gram TF-IDF with a calibrated recent-app boost (`+0.12` / `+0.06`) to resolve elliptic follow-ups without disrupting explicit topic switches.
-   - **24-Turn History Compactor:** Preserves the latest dialogue turns verbatim while stripping verbose prose from older `tool_results` (**-74.0% characters**, **100% Entity ID retention**).
-
-4. **Deterministic Financial Safety & Reproducible Docker** ([`src/hybrid_engine.py`](src/hybrid_engine.py), [`src/number_parser.py`](src/number_parser.py), [`src/agent.py`](src/agent.py), [`Dockerfile`](Dockerfile)):
-   - Validates `ewallet` vs `bank` balances before `bill_payment.pay`, suppresses false confirmation SMS when fallback fails, parses compound Vietnamese monetary amounts, and runs cleanly inside `--network none` CUDA containers.
+- **9,216-Token Fine-Tuning on 24GB L4 ([`training/train_sft.py`](training/train_sft.py)):** `ChunkedLossTrainer` computes `lm_head` + cross-entropy in 256-token active assistant chunks, cutting CE logits memory from `5.30 GiB` to `0.15 GiB` (`14.02 / 22.03 GiB` peak VRAM, `val_loss = 0.019530`).
+- **Schema-First Guardrails ([`src/guardrail.py`](src/guardrail.py), [`src/state_tracker.py`](src/state_tracker.py), [`src/schema_inspector.py`](src/schema_inspector.py)):** Enforces `x-ref` primary/foreign-key isolation, singular/plural collection matching (`0%` history false positives), `x-one-of`, temporal/capacity bounds, and prerequisite read tools before writes.
+- **Zero-Shot Scaling & 24-Turn Compaction ([`src/asr_text.py`](src/asr_text.py), [`src/router.py`](src/router.py), [`src/prompt_builder.py`](src/prompt_builder.py)):** Extracts catalog hotwords dynamically, boosts recent apps (`+0.12` / `+0.06`) for elliptic follow-ups, and compresses older `tool_results` by `-74.0%` while preserving `100%` of entity IDs.
+- **Deterministic Financial Safety ([`src/hybrid_engine.py`](src/hybrid_engine.py), [`src/number_parser.py`](src/number_parser.py), [`Dockerfile`](Dockerfile)):** Verifies `ewallet` vs `bank` balances prior to payment, parses compound Vietnamese monetary amounts, and runs reproducibly inside `--network none` CUDA containers.
 
 ---
 
-## Repository Structure
+## Repository Layout
 
 ```text
-├── app.py                      # Thin Streamlit entrypoint (< 90 lines)
-├── ui/                         # Modular Swiss-daylight design system, components & views
-├── demo/                       # Unified workbench backend & 7-case Vietnamese safety audit
-├── src/                        # Core offline runtime: guardrails, ASR hotwords, compactor, router, agent
-├── training/                   # SFT (ChunkedLossTrainer), GRPO-RLVR, Whisper merge, scorer & L4 notebooks
-│   └── notebooks/              # L4 Max 9,216-token training & Colab inference notebooks
-├── inference/                  # Deterministic single, batched, and best-of-N rollout runners
+├── app.py                        # Thin Streamlit entrypoint (< 90 LOC)
+├── ui/                           # Presentation layer: components, views, CSS loader & ui/assets/
+│   └── assets/                   # base.css & components.css design tokens
+├── demo/                         # Sandbox & audit layer: catalog, sandbox, nlp_vi, audit_suite, workbench
+├── src/                          # Decoupled core runtime (facades + modular submodules)
+├── inference/                    # Deterministic single, batched, and best-of-N rollout runners
+├── training/                     # SFT (ChunkedLossTrainer), GRPO-RLVR, Whisper merge & L4 notebooks
 ├── scripts/
-│   ├── data/                   # SFT dataset builders & simulator trajectory validators
-│   ├── benchmarks/             # Reproducible CPU suite (benchmark_schema_guardrails.py), ASR & training benchmarks
-│   └── prepare_saved_models.py # LoRA merge & offline model packaging utilities
-├── configs/                    # SFT & GRPO/RLVR hyperparameter configurations
-├── examples/                   # Standalone zero-dependency offline CLI demo
-├── tests/                      # Unit, conformance & UI regression suites
-├── docs/                       # Architecture case study, product spec & offline Docker handoff guide
-├── assets/screenshots/         # Verified Workbench captures
-├── .streamlit/config.toml      # Unified daylight theme (#FFFFFF / #F8FAFC / #0068FF)
-└── Dockerfile & predict.py     # Offline Docker submission skeleton (predict.sh & start_jupyter.sh)
+│   ├── check_core_gates.py       # Pure-stdlib core LOC (<= 450) & AST import-boundary gate
+│   ├── benchmarks/               # Reproducible CPU, ASR reliability & training benchmarks
+│   └── prepare_saved_models.py   # LoRA merge & offline model packaging utilities
+├── configs/                      # SFT & GRPO/RLVR hyperparameter configurations
+├── examples/                     # Standalone zero-dependency offline CLI demo
+├── tests/                        # Unit, Docker conformance & UI regression suites
+├── docs/                         # Case study, product spec, Docker handoff & ADRs
+│   └── architecture/ADR-0001-architecture.md
+├── .github/workflows/ci.yml      # Automated Ruff, core gates, import-linter & unittest CI
+├── .importlinter                 # 3-layer dependency boundary contracts
+├── pyproject.toml                # Project metadata & Ruff lint configuration
+├── AGENTS.md                     # Repository engineering & security contract
+└── Dockerfile & predict.py       # Offline Docker submission entrypoint
 ```
 
 ---
 
-## Quickstart (Zero-Dependency Local Verification)
+## Quickstart & Verification
 
-Core guardrail, compaction, routing, benchmark, showcase, and Docker contract checks run with Python standard library alone (`scikit-learn` / `torch` / `vllm` are optional for GPU training or full model inference):
+Core runtime, routing, guardrail, benchmark, and Docker conformance tests require only the Python standard library (`torch`, `vllm`, and `scikit-learn` are optional for GPU training or full model inference).
 
 ```bash
-# 1. Run full unit & regression suite
+# 1. Run core quality & architecture gates (<= 450 LOC + import boundaries)
+python3 scripts/check_core_gates.py
+
+# 2. Run the unit & regression test suite
 python3 -m unittest discover -s tests -v
 
-# 2. Run the reproducible CPU benchmark
+# 3. Run the reproducible CPU benchmark
 python3 scripts/benchmarks/benchmark_schema_guardrails.py
 
-# 3. Launch the LifeMate Workbench UI locally
+# 4. Run the standalone CLI demo
+python3 examples/offline_agent_demo.py
+
+# 5. Launch the interactive Streamlit Workbench locally
 pip install -r requirements-streamlit.txt
 streamlit run app.py
-
-# 4. Run the synthetic CLI showcase
-python3 examples/offline_agent_demo.py
 ```
 
-> **1-Click Streamlit Cloud Deploy:** Select branch **`deploy-streamlit`** and entrypoint **`app.py`** on [share.streamlit.io](https://share.streamlit.io) — that branch swaps in lightweight dependencies (`requirements-streamlit.txt`) while keeping `main` 100% aligned with the offline GPU Docker spec.
-
-For full GPU training (`pip install -r requirements.txt`) and offline Docker packaging instructions, see [`docs/DOCKER_HANDOFF.md`](docs/DOCKER_HANDOFF.md) and [`training/README.md`](training/README.md).
+**Deployment & Training Guides:**
+- **Streamlit Cloud:** Deploy branch **`deploy-streamlit`** with entrypoint `app.py` (differs from `main` strictly by `requirements.txt` matching `requirements-streamlit.txt`).
+- **GPU Training & Offline Docker:** See [`docs/DOCKER_HANDOFF.md`](docs/DOCKER_HANDOFF.md) and [`training/README.md`](training/README.md).
 
 ---
 
-## Attribution
+## Team & Attribution
 
-- **Origin & Team Contribution:** Built on top of our team's Zalo AI Challenge 2026 LifeMate repository (`sun0810pi/zalo-challenge`).
-- **Personal Contributions (Hà Sỹ Phong):** Designed the L4 Max `ChunkedLossTrainer` 9,216-token SFT training workflows (`V6: 49.30` → `V7: 49.60`, team-highest public submissions), audited private-test inference to resolve the silent Whisper checkpoint & cache collision bug (`26.40` → `36.05`, `+9.65` points), engineered the post-competition **Schema-First** safety, zero-shot hotword, history-aware routing, and 24-turn compaction architecture, authored the reproducible CPU benchmark suite & architecture case study, and built this standalone interactive workbench.
+Built in a 4-member team for the **Zalo AI Challenge 2026 (LifeMate Track)** (origin repository: `sun0810pi/zalo-challenge`).
+
+- **Team Lead:** End-to-end competition pipeline and training dataset curation.
+- **ASR Teammate:** Vietnamese Whisper fine-tuning and acoustic output auditing.
+- **Hà Sỹ Phong:** Owned **Qwen3-4B SFT fine-tuning** (`ChunkedLossTrainer`, 9,216-token L4 training), co-led **pipeline and inference debugging** (private evaluation ASR checkpoint and cache recovery), and independently built the post-competition **Schema-First runtime**, **reproducible CPU benchmark suite**, **modular 3-layer refactor + CI gates**, and **interactive Streamlit workbench**.
