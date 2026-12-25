@@ -5,7 +5,6 @@ Handles empty read recovery, relationship aliases, and query broadening.
 from __future__ import annotations
 
 import copy
-import re
 from typing import Any
 
 # Vietnamese kinship / nickname synonyms

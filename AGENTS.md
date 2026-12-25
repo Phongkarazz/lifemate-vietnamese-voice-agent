@@ -25,7 +25,7 @@
 
 ## 4. Coding Standards Checklist
 1. `[lint]` **File Split**: 1 primary responsibility per file (`> 300 LOC` WARN, `> 450 LOC` FAIL). Hard-enforced immediately on `app.py`, `src/`, `ui/`, and `demo/`. (`training/`, `scripts/benchmarks/`, and large legacy test files are scheduled for Phase 3.)
-2. `[type]` **Purity & Modularity**: Keep CSS in `ui/assets/theme.css`; isolate pure schema inspection, parsing, and stateful tracking.
+2. `[type]` **Purity & Modularity**: Keep CSS in `ui/assets/base.css` and `ui/assets/components.css`; isolate pure schema inspection, parsing, and stateful tracking.
 3. `[lint]` **Security & Dataset Hygiene**: Zero hardcoded secrets; never commit competition datasets (raw splits, audio `.wav`, or submission `.jsonl` listed in `.gitignore`); never bypass Git hooks with `--no-verify`.
 4. `[check]` **Verification**: Run `python3 scripts/check_core_gates.py` and `python3 -m unittest discover -s tests -v` before committing.
 

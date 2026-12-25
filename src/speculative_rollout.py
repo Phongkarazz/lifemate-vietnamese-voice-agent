@@ -5,8 +5,6 @@ and penalization of premature `sys.ask_missing_info`.
 """
 from __future__ import annotations
 
-import copy
-import json
 from typing import Any
 
 
