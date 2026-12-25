@@ -186,7 +186,13 @@ class TestDockerSubmission(unittest.TestCase):
         self.assertIn("/code/training_code", dockerfile_text)
 
         reqs_text = (ROOT / "requirements.txt").read_text(encoding="utf-8")
-        self.assertIn("jupyterlab", reqs_text.lower())
+        streamlit_reqs_path = ROOT / "requirements-streamlit.txt"
+        is_streamlit_deploy = (
+            streamlit_reqs_path.is_file()
+            and reqs_text.strip() == streamlit_reqs_path.read_text(encoding="utf-8").strip()
+        )
+        if not is_streamlit_deploy:
+            self.assertIn("jupyterlab", reqs_text.lower())
 
         dockerignore_text = (ROOT / ".dockerignore").read_text(encoding="utf-8")
         for excluded in ("train/", "public_test/", "private_test/", "cache/"):
